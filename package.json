@@ -4,6 +4,7 @@
   "description": "Bot Discord de moderation et de gestion de communaute",
   "main": "index.js",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "node index.js",
     "lint": "eslint .",

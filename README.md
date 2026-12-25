@@ -212,3 +212,7 @@ npm run lint     # ESLint
 npm run check    # cohérence du registre, de la syntaxe et du manuel, absence d'emoji dans le code
 npm test         # tests automatisés (node:test, sans connexion à Discord)
 ```
+
+## Licence
+
+[MIT](LICENSE), copyright 2026 var0x. Une partie des icônes de `assets/emojis/` vient de [Lucide](https://lucide.dev) (licence ISC).
