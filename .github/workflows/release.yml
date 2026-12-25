@@ -1,0 +1,20 @@
+# Crée la release quand une étiquette de version (v1.24.0...) arrive.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v v="## ${TAG#v}" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          printf '\nAvant de lancer le bot : remplis les cases de [A-REMPLIR.md](https://github.com/%s/blob/%s/A-REMPLIR.md).\n' "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+          gh release create "$TAG" --verify-tag --title "Kernel ${TAG#v}" --notes-file notes.md

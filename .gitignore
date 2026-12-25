@@ -1,0 +1,17 @@
+node_modules/
+.env
+
+# Dossier des fichiers à garder : jamais sur GitHub, en entier.
+agarder/
+
+# Anciens emplacements (avant le dossier agarder)
+# Données d'exécution : elles contiennent des identifiants et des jetons de webhooks, ne jamais les versionner.
+guild_data/
+depop_backups/
+global_data.json
+*.bak
+*.corrupt-*
+*.tmp
+
+# Configuration du site du tableau de bord (contient des secrets)
+kerneldash/inc/config.php
