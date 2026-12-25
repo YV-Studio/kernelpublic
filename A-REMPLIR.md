@@ -1,33 +1,27 @@
-# À remplir avant de lancer le bot
+# À remplir avant de mettre le site en ligne
 
-Toutes les informations personnelles ont été retirées de cette version. Copie `.env.example` vers `agarder/.env`, puis remplis ces cases.
+Toutes les informations personnelles ont été retirées. Copie `inc/config.sample.php` vers `inc/config.php`, puis remplis ces cases dedans.
 
 ## Obligatoire
 
-- [ ] `TOKEN` : ____________________ (portail développeur Discord > ton application > Bot)
-- [ ] `BOT_OWNER_ID` : ____________________ (ton identifiant Discord : mode développeur, clic droit sur ton profil, « Copier l'identifiant »)
-- [ ] **Server Members Intent** activé dans le portail développeur
-- [ ] **Message Content Intent** activé dans le portail développeur
+- [ ] `base_url` : ____________________ (adresse du site en `https://`, sans `/` final)
+- [ ] `db_host` : ____________________
+- [ ] `db_name` : ____________________
+- [ ] `db_user` : ____________________
+- [ ] `db_pass` : ____________________
+- [ ] `bridge_secret` : ____________________ (32 caractères minimum, le même que `DASHBOARD_API_SECRET` du bot)
+- [ ] `install_token` : ____________________ (12 caractères minimum)
 
-## Facultatif
+## Pages légales (section `legal`)
 
-- [ ] `BOT_TIMEZONE` : ____________________ (défaut : `Europe/Paris`)
-- [ ] `TWITCH_CLIENT_ID` : ____________________
-- [ ] `TWITCH_CLIENT_SECRET` : ____________________
-- [ ] `YOUTUBE_API_KEY` : ____________________
-- [ ] `DASHBOARD_API_URL` : ____________________ (adresse de ton site, en `https://`)
-- [ ] `DASHBOARD_API_SECRET` : ____________________ (32 caractères minimum, le même que sur le site)
-- [ ] `LEGAL_SITE_URL` : ____________________ (site où se trouvent tes pages légales)
-- [ ] `DATA_ENCRYPTION_KEY` : ____________________ (clé perdue = données perdues)
-- [ ] Émojis de `assets/emojis/` importés dans ton application Discord
+- [ ] `publisher_name` : ____________________ (qui édite le site)
+- [ ] `publisher_address` : ____________________
+- [ ] `publisher_discord` : ____________________ (lien de ton profil Discord)
+- [ ] `contact_email` : ____________________
+- [ ] `site_host` : ____________________ (hébergeur du site : nom, adresse, contact)
+- [ ] `site_server_country` : ____________________
+- [ ] `bot_host` : ____________________ (hébergeur du bot : nom, adresse, contact)
+- [ ] `bot_host_country` : ____________________
+- [ ] Textes de `legal.php` relus et adaptés à ton cas
 
-## Si tu proposes le bot à d'autres personnes
-
-Tu deviens responsable des données qu'il enregistre.
-
-- [ ] Ta politique de confidentialité : ____________________
-- [ ] Tes conditions d'utilisation : ____________________
-- [ ] Ton moyen de contact : ____________________
-- [ ] Ces deux adresses ajoutées dans le portail développeur Discord
-
-Ne publie jamais ton fichier `agarder/.env` : il contient ton token.
+Ne publie jamais `inc/config.php` : il contient tes mots de passe. Supprime `install.php` du site après l'installation.

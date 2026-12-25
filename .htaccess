@@ -1,0 +1,16 @@
+# Kernel Dashboard - reglages Apache (InfinityFree)
+Options -Indexes
+DirectoryIndex index.php
+
+# Force HTTPS (le SSL gratuit doit etre active dans le panneau InfinityFree)
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Fichiers sensibles
+<FilesMatch "\.(sql|md|txt|log|bak|ini)$">
+    Require all denied
+</FilesMatch>

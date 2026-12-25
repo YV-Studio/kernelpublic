@@ -1,0 +1,122 @@
+KERNEL DASHBOARD (site PHP) - INSTALLATION SUR INFINITYFREE
+===========================================================
+
+Ce dossier est le SITE du tableau de bord. Il se met sur InfinityFree (adresse : https://TON-SITE).
+Le bot, lui, reste sur son hebergeur (celui de ton choix). Les deux se parlent par requetes API :
+le BOT appelle le SITE (pas besoin d'adresse publique pour le bot).
+
+1. Dans le panneau InfinityFree
+   - Verifie que ton adresse pointe sur ton compte, et active le SSL gratuit (https obligatoire).
+   - "MySQL Databases" : cree une base. Note : l'hote (sqlXXX.infinityfree.com), le nom de la base,
+     l'utilisateur et le mot de passe.
+
+2. Connexion (rien a configurer chez Discord)
+   - Sur le site, on se connecte avec un LIEN ou un CODE : ecris  k!dashboard  au bot EN MESSAGE PRIVE. Il repond avec un bouton
+     "Ouvrir le tableau de bord" (un clic, ideal sur telephone) et un code de 8 caracteres (a taper sur le site).
+     Le lien et le code valent 5 minutes, une seule fois.
+   - InfinityFree ne permet pas au site de joindre discord.com : l'ancienne connexion OAuth ne marche pas chez eux.
+     (Si ton hebergeur le permet : 'login_oauth' => true dans config.php + Client ID/Secret + redirection
+     https://TON-SITE/callback.php dans le portail Discord.)
+
+3. Prepare la configuration
+   - Copie inc/config.sample.php en inc/config.php, puis remplis-le (base MySQL, bridge_secret, install_token).
+   - bridge_secret : un mot de passe d'au moins 32 caracteres (install.php en propose un).
+   - install_token : un mot de passe d'au moins 12 caracteres, juste pour ouvrir install.php.
+
+4. Envoie les fichiers
+   - Mets TOUT le contenu de ce dossier dans htdocs/ (FTP, ex. FileZilla, ou le gestionnaire de fichiers).
+     index.php doit se trouver directement dans htdocs/. Pense au fichier cache .htaccess.
+
+5. Ouvre https://TON-SITE/install.php?token=TON_INSTALL_TOKEN
+   - Tout doit etre en "OK". Il cree les tables tout seul.
+   - "Le site joint discord.com" : pas grave s'il est en erreur, la connexion se fait par code.
+   - Ensuite SUPPRIME install.php du site.
+
+6. Cote bot : dans agarder/.env
+     DASHBOARD_API_URL=https://TON-SITE
+     DASHBOARD_API_SECRET=le meme secret que bridge_secret
+   - Teste : npm run dashtest   (doit afficher OK)
+   - Redemarre le bot. Dans les 5 minutes, ses serveurs apparaissent sur le site.
+
+CE QUI SE PASSE
+- Toutes les 5 minutes le bot envoie l'etat de ses serveurs. Toutes les 10 secondes il demande
+  s'il y a un changement a faire (environ 9 000 visites par jour : InfinityFree en autorise 50 000).
+- Quand tu changes un reglage sur le site, il part au bot, qui reverifie tes droits et applique.
+  La page affiche "Applique" en quelques secondes. Bot eteint : la demande attend 10 minutes puis est abandonnee.
+- Les noms des membres les plus actifs et les 25 dernieres sanctions de chaque serveur sont copies
+  dans la base du site (c'est ce qu'il affiche). Rien d'autre : ni messages, ni tokens.
+
+MES VOCAUX (site 1.1.0, bot 1.19.1 ou plus récent)
+- Connecte-toi avec k!dashboard envoyé en message privé au bot. Ouvre Mes vocaux quand tu es
+  connecté au salon temporaire dont tu es propriétaire. Les droits de gestion du serveur
+  ne sont pas nécessaires. Le bot vérifie tes droits à chaque demande.
+- Pour une mise à jour du site, envoie les nouveaux fichiers dans htdocs/ en conservant
+  inc/config.php et la base MySQL. Les vocaux utilisent les tables existantes.
+
+STOCKAGE PRESQUE PLEIN (copie automatique vers le bot)
+- Le site mesure ce qu'il occupe (fichiers + base). A 90 % de 5 Go (4,5 Go), il propose au bot de tout copier.
+  Reglages dans inc/config.php : storage_limit_mb (5120), storage_alert_percent (90), storage_export_cooldown_hours (168).
+- Le bot enregistre la copie dans agarder/site_backups/DATE/ (files/ = fichiers du site, database/ = la base,
+  SHA256SUMS.txt = empreintes de chaque fichier). Il te previent en message prive au debut et a la fin.
+  Il garde les 2 dernieres copies simples (jamais une copie suivie d'un nettoyage).
+- JAMAIS copies : inc/config.php (garde-le de ton cote) et les sessions de connexion.
+- NETTOYAGE : apres la copie, le site SUPPRIME tout ce qui n'est pas du code (fichiers temporaires, logs, envois...).
+  Jamais supprimes : le code du site, inc/config.php, les fichiers de l'hebergeur (.htaccess, .well-known, cgi-bin...)
+  et les chemins de storage_keep_paths (a remplir si tu mets un autre site dans htdocs).
+- VERIFICATION AVANT SUPPRESSION (SHA-256) : le bot controle chaque morceau recu, recalcule le SHA-256 de chaque fichier
+  sur son disque (fichier SHA256SUMS.txt de la copie), puis le SITE recalcule le SHA-256 du fichier actuel et ne le
+  supprime que s'il est IDENTIQUE (taille et empreinte) et n'a pas bouge. Au moindre doute, le fichier est GARDE.
+  Un fichier non copie (pas de place sur le bot) n'est jamais supprime. La base n'est pas videe.
+- ATTENTION : apres un nettoyage, la copie du bot est le SEUL exemplaire des fichiers supprimes. Le bot ne la supprime
+  jamais tout seul. Ne la supprime pas non plus tant que tu veux garder ces fichiers.
+- Pour ne JAMAIS rien supprimer sur le site : storage_cleanup_after_copy => false dans inc/config.php.
+- Si le disque du bot est trop petit : la base est copiee en premier, puis les fichiers du plus petit au plus gros,
+  et ce qui ne tient pas est liste dans LISEZMOI.txt de la copie (section NON COPIES).
+- Pour tester sans attendre 4,5 Go : ecris au bot  k!testbackup site  (en message prive, ou sur un serveur).
+  C'est le BOT qui propose la copie au site, la recoit, la verifie puis la supprime. Il affiche le resultat.
+  Le nettoyage est SIMULE : il dit combien de fichiers seraient supprimes, sans rien supprimer.
+  Options : garder:oui (garde la copie de test dans agarder/site_backups/test_.../), tout:oui (site de plus de 100 Mo)
+  et nettoyer:oui (supprime VRAIMENT du site les fichiers copies et verifies ; la copie est alors gardee).
+  Le test ne touche pas a la vraie copie automatique.
+
+LE SITE DIT "AUCUN SERVEUR DISPONIBLE" apres la connexion
+- Ecris k!dashboard au bot : sa reponse liste "Serveurs que tu pourras gerer". Vide = le bot ne te voit pas gerer de serveur
+  (il faut etre proprietaire, ou avoir "Gerer le serveur" / "Administrateur" ; Server Members Intent active dans le portail Discord).
+- Une ligne "Attention : je n'ai pas pu envoyer tes serveurs au site" = la raison est ecrite juste apres.
+
+EN CAS DE PROBLEME
+- npm run dashtest dit "Signature invalide" : le secret du .env du bot et bridge_secret sont differents.
+- "site injoignable" : mauvaise adresse DASHBOARD_API_URL, ou le site est hors ligne.
+- Code refuse : il vaut 5 minutes et une seule fois ; redemande k!dashboard. Trop d'essais rates : patiente 10 minutes.
+- Le code n'arrive pas : le bot doit etre relie au site (npm run dashtest) et tes messages prives ouverts.
+- Page blanche ou erreur 503 : regarde inc/config.php (base de donnees) et relance install.php.
+- Pour changer le secret : modifie-le aux DEUX endroits (site et .env du bot), puis redemarre le bot.
+
+NOUVEAUTES 1.15 (rien a configurer)
+- Site adapte au telephone.
+- Onglet "Bot" (proprietaire du bot seulement) : liste de tous les serveurs du bot, bouton "Quitter" (le proprietaire du
+  serveur est prevenu en message prive), blacklist de serveurs et de membres. Le contenu des serveurs reste prive.
+- Mise a jour du site : envoie les fichiers du zip par-dessus (config.php reste intact). Pas besoin de relancer install.php.
+
+FONCTIONS (site 1.2.0, bot 1.21.0 ou plus récent)
+- Onglet « Fonctions » d'un serveur : vocaux temporaires, tickets, vérification des nouveaux membres, XP en vocal, starboard, journal avancé, anti-abus, avec le diagnostic des permissions du bot en haut.
+- Les champs viennent du bot (il envoie la description de ses réglages avec l'état du serveur). Rien à configurer sur le site : envoie simplement les fichiers par-dessus (inc/config.php reste intact).
+- Si l'onglet dit que le bot est trop ancien, mets le bot à jour (1.21.0 ou plus).
+- « Mes vocaux » : un bouton « Déconnecter un membre » a été ajouté.
+
+REPONSES RAPIDES (site 1.2.1, bot 1.21.1 ou plus recent)
+- Le bot laisse une requete ouverte sur le site (15 s) et le site repond des qu'un changement est demande : les reglages passent en une fraction de seconde.
+- Cote site : 'bridge_wait_max' dans inc/config.php (15 par defaut, 0 = desactive). Si l'hebergeur coupe les requetes longues, mets 0 : le bot verifie alors toutes les 10 s.
+- Cote bot : DASHBOARD_LONGPOLL_SECONDS dans agarder/.env (15 par defaut, 0 = desactive).
+- Le fichier inc/wake.flag est cree tout seul (un simple signal entre requetes) : ne pas le supprimer pendant que le bot tourne, il se recree sans probleme. Si le dossier inc n'est pas ecrivable, le site verifie la base toutes les 0,4 s (un peu moins rapide, mais ca marche).
+- Test : npm run dashtest -- --attente (dans le dossier du bot).
+
+MES VOCAUX : SAUVEGARDES (site 1.2.2, bot 1.22.0 ou plus recent)
+- 3 emplacements de sauvegarde par membre : on choisit l'emplacement pour sauvegarder ou charger, le contenu de chacun est affiche.
+- Boutons « Reinitialiser le vocal » et « Supprimer mes sauvegardes » (avec confirmation).
+
+PAGES LEGALES, CONTACT, MES DONNEES (site 1.3.3, bot 1.24.0 ou plus recent)
+- Mise a jour : envoie les fichiers par-dessus (inc/config.php et la base restent). La nouvelle table se cree toute seule.
+- Dans inc/config.php, ajoute la section 'legal' (copie-la depuis inc/config.sample.php) et remplis-la. L'onglet Bot liste ce qui manque.
+- Pages : legal.php?p=mentions, cgu, confidentialite, cookies ; contact.php ; contact.php?type=signalement.
+- Les messages arrivent dans l'onglet Bot. Aucun e-mail n'est envoye : la personne lit ta reponse avec son code de suivi.

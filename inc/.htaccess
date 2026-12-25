@@ -1,0 +1,6 @@
+# Le dossier inc contient la configuration et les secrets : jamais accessible depuis le web.
+Require all denied
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
