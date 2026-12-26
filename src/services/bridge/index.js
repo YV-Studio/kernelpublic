@@ -19,6 +19,7 @@ const { buildGuildSnapshot, MANAGE } = require('./snapshot');
 const { applyAction } = require('./actions');
 const { generateCode, hashCode, formatCode } = require('./loginCode');
 const blacklist = require('../blacklist');
+const { parseLoginRequest, identifyFromCode } = require('./discordLogin');
 const { flushSiteErasures } = require('../privacy');
 const { receiveExport, sizeText } = require('./export');
 
@@ -45,7 +46,7 @@ function readSettings(env = process.env) {
     return { enabled: true, url, secret, waitSeconds };
 }
 
-function createBridge({ discordClient = client, settings, fetchImpl, log = logger, clock = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
+function createBridge({ discordClient = client, settings, fetchImpl, discordFetch, log = logger, clock = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
     const api = createClient({ baseUrl: settings.url, secret: settings.secret, fetchImpl });
     const pendingAcks = [];
     const membersLoaded = new Set();
@@ -104,6 +105,8 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
         const guilds = [...discordClient.guilds.cache.values()];
         return {
             ownerId: OWNER_ID || null,
+            // Bouton « Se connecter avec Discord » du site : affiché seulement si le Client Secret est rempli chez le bot.
+            oauthClientId: settings.discordSecret ? discordClient.application?.id || null : null,
             version: BOT_VERSION,
             uptime: Math.round(process.uptime()),
             ping: discordClient.ws.ping,
@@ -178,7 +181,7 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
         const actions = reply.actions || [];
         let pushBot = false;
         for (const action of actions) {
-            const result = await applyAction(discordClient, action).catch((error) => {
+            const result = await (action?.field === 'oauth' ? discordLogin(action) : applyAction(discordClient, action)).catch((error) => {
                 log.warn('bridge', `Changement ${action?.id} impossible`, error);
                 return { ok: false, message: 'Erreur interne du bot' };
             });
@@ -189,7 +192,7 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
             });
             if (String(action.field).startsWith('owner_')) pushBot = true; // la liste des serveurs ou la blacklist a changé
             else if (action.field === 'privacy') for (const id of result.guildIds || []) touched.add(id);
-            else if (result.ok && action.field !== 'voice') touched.add(action.guildId);
+            else if (result.ok && action.field !== 'voice' && action.field !== 'oauth') touched.add(action.guildId);
         }
         // Les réponses partent d'abord : la page du site n'attend ni l'envoi de l'état, ni le prochain tour.
         if (actions.length && depth === 0) await sync({ depth: 1 });
@@ -241,9 +244,11 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
 
     // k!dashboard : le BOT connaît l'identité Discord de la personne (le site ne peut pas joindre Discord). Il crée un code,
     // envoie son empreinte au site (instantané : c'est le bot qui appelle), et le donne à la personne en message privé.
+    const registerLogin = (user, hash) => api.call('login_code', { hash, userId: user.id, name: user.globalName || user.username, avatar: user.avatar || null });
+
     async function issueLoginCode(user) {
         const code = generateCode();
-        await api.call('login_code', { hash: hashCode(code), userId: user.id, name: user.globalName || user.username, avatar: user.avatar || null });
+        await registerLogin(user, hashCode(code));
         return formatCode(code);
     }
 
@@ -269,6 +274,13 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
     // puis dit ce qu'il a vu : la personne sait aussitôt si le bot la voit comme gérante, et si l'envoi au site a échoué.
     async function prepareLogin(user) {
         const code = await issueLoginCode(user);
+        const { guilds, pushError } = await shareManagedGuilds(user);
+        // Lien de connexion en un clic : le code est dans la partie après le # (jamais envoyée au serveur, absente des journaux).
+        const link = `${settings.url}/#code=${code.replace('-', '')}`;
+        return { code, link, guilds: guilds.map((guild) => guild.name), pushError };
+    }
+
+    async function shareManagedGuilds(user) {
         const guilds = await managedGuilds(user);
         for (const guild of guilds) {
             if (!verified.has(guild.id)) verified.set(guild.id, new Map());
@@ -280,9 +292,22 @@ function createBridge({ discordClient = client, settings, fetchImpl, log = logge
         } catch (error) {
             pushError = error.message;
         }
-        // Lien de connexion en un clic : le code est dans la partie après le # (jamais envoyée au serveur, absente des journaux).
-        const link = `${settings.url}/#code=${code.replace('-', '')}`;
-        return { code, link, guilds: guilds.map((guild) => guild.name), pushError };
+        return { guilds, pushError };
+    }
+
+    // Bouton « Se connecter avec Discord » : le bot vérifie l'identité auprès de Discord, puis l'enregistre sur le site pour CE navigateur
+    // (empreinte reçue avec la demande), comme un code de k!dashboard.
+    async function discordLogin(action) {
+        const request = parseLoginRequest(action.value);
+        const clientId = discordClient.application?.id;
+        if (!request || !settings.discordSecret || !clientId) return { ok: false, message: 'Connexion Discord indisponible. Utilise k!dashboard.' };
+        const { user, error, setup } = await identifyFromCode({ code: request.code, clientId, clientSecret: settings.discordSecret, redirectUri: `${settings.url}/callback.php`, fetchImpl: discordFetch });
+        if (setup) log.warn('bridge', `Connexion Discord du site impossible : ${setup}`);
+        if (!user) return { ok: false, message: error };
+        if (blacklist.isUserBlacklisted(user.id)) return { ok: false, message: 'Tu n\'as plus accès à ce bot. Pour contester, utilise la page Contact.' };
+        await registerLogin(user, request.hash);
+        await shareManagedGuilds(user);
+        return { ok: true, message: 'Connecté' };
     }
 
     // Boucle de synchronisation. Mode « long » : requêtes qui attendent côté site. Mode « court » : secours.
@@ -347,7 +372,7 @@ function startBridge() {
         if (settings.problem) logger.warn('bridge', `Tableau de bord web désactivé : ${settings.problem}`);
         return null;
     }
-    const bridge = createBridge({ settings });
+    const bridge = createBridge({ settings: { ...settings, discordSecret: (process.env.DISCORD_CLIENT_SECRET || '').trim() } });
     bridge.start();
     current = bridge;
     return bridge;

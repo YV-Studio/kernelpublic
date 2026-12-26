@@ -61,12 +61,14 @@ module.exports = {
             const main = [settings.template && `modèle « ${settings.template} »`, settings.defaultLimit && `${settings.defaultLimit} places`, settings.creatorRoleId && `rôle <@&${settings.creatorRoleId}>`].filter(Boolean);
             const warnings = missing(guild.members.me, [PermissionFlagsBits.SetVoiceChannelStatus]).length
                 ? '\nAttention : il manque la permission « Définir le statut du salon vocal » : le bouton Statut ne marchera pas.' : '';
+            const failed = voice.lastProblem(guild);
+            const trouble = failed ? `\nDernier vocal non créé (<t:${Math.floor(failed.at / 1000)}:R>) : ${failed.reason}. Détails : k!diagnostic.` : '';
             const location = settings.categoryId ? '<#' + settings.categoryId + '>' : 'catégorie du salon de création';
             return interaction.reply({
                 content: 'Salon de création <#' + settings.lobbyId + '>\nDestination · ' + location
                     + (main.length ? '\nOptions Pro : ' + main.join(', ') : '')
                     + (extras.length ? '\nSalons de création supplémentaires : ' + extras.join(' | ') : '')
-                    + '\nLes membres rejoignent le salon de création pour ouvrir leur vocal temporaire.' + warnings,
+                    + '\nLes membres rejoignent le salon de création pour ouvrir leur vocal temporaire.' + warnings + trouble,
                 allowedMentions: { parse: [] },
             });
         });

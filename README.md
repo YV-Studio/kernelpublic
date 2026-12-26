@@ -161,6 +161,7 @@ Les actions de masse (`k!depopall`, `k!lockall`) demandent une confirmation par 
 | `BOT_TIMEZONE` | Fuseau horaire des anniversaires et des dates (défaut `Europe/Paris`) |
 | `PORT` | Port du petit serveur de contrôle `/health` (défaut `8000`) |
 | `DASHBOARD_API_URL`, `DASHBOARD_API_SECRET` | Liaison avec le tableau de bord web PHP (optionnel, site non fourni) |
+| `DISCORD_CLIENT_SECRET` | Bouton « Se connecter avec Discord » du site (optionnel, portail développeur > OAuth2) |
 | `DATA_DIR` | Dossier des fichiers à garder (défaut : `agarder/` dans le projet) |
 
 ## Données et dossier `agarder/`

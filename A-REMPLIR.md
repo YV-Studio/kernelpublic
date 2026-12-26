@@ -17,6 +17,7 @@ Toutes les informations personnelles ont été retirées de cette version. Copie
 - [ ] `YOUTUBE_API_KEY` : ____________________
 - [ ] `DASHBOARD_API_URL` : ____________________ (adresse de ton site, en `https://`)
 - [ ] `DASHBOARD_API_SECRET` : ____________________ (32 caractères minimum, le même que sur le site)
+- [ ] `DISCORD_CLIENT_SECRET` : ____________________ (portail développeur > OAuth2, pour le bouton « Se connecter avec Discord » du site)
 - [ ] `LEGAL_SITE_URL` : ____________________ (site où se trouvent tes pages légales)
 - [ ] `DATA_ENCRYPTION_KEY` : ____________________ (clé perdue = données perdues)
 - [ ] Émojis de `assets/emojis/` importés dans ton application Discord

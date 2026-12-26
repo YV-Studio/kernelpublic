@@ -1,6 +1,6 @@
 {
   "name": "kernel-bot",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "description": "Bot Discord de moderation et de gestion de communaute",
   "main": "index.js",
   "private": true,

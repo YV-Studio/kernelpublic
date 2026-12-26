@@ -105,8 +105,8 @@ async function applyVoiceControl(channel, room, op, data = {}) {
             }
             const unsafe = unsafeText(getGuildConfig(channel.guild.id), name);
             if (unsafe) return refused('Nom refusé : ' + unsafe + '.');
-            if (channel.name !== name || channel.userLimit !== limit) await channel.edit({ name, userLimit: limit });
-            return applied('Nom et places mis à jour.');
+            const { renamePending } = await voice.editRoom(channel, { name, limit });
+            return applied(renamePending ? 'Places mises à jour.' + voice.RENAME_PENDING : 'Nom et places mis à jour.');
         }
         case 'status': {
             if (typeof data.status !== 'string' || data.status.length > 500) return refused('Statut invalide (500 caractères max.).');
@@ -161,16 +161,17 @@ async function applyVoiceControl(channel, room, op, data = {}) {
             const disabled = (saved.disabled || []).filter(key => Object.hasOwn(voice.media, key) && me.permissions.has(voice.media[key].bits));
             const mode = Object.hasOwn(voice.modes, saved.mode) ? saved.mode : 'ouvert';
             await voice.changeRoom(channel, room, { mode, disabled });
-            if (channel.name !== saved.name || channel.userLimit !== saved.limit) await channel.edit({ name: saved.name, userLimit: saved.limit });
+            const { renamePending } = await voice.editRoom(channel, { name: saved.name, limit: saved.limit });
             profile.active = slot - 1;
-            voice.saveProfile(channel.guild, channel, room, slot - 1); // garde l'emplacement actif à jour (même contenu)
-            return applied('Sauvegarde ' + slot + ' chargée : ' + describeSlot(saved) + '.');
+            voice.saveProfile(channel.guild, channel, room, slot - 1, saved.name); // garde l'emplacement actif à jour (même contenu)
+            return applied('Sauvegarde ' + slot + ' chargée : ' + describeSlot(saved) + '.' + (renamePending ? voice.RENAME_PENDING : ''));
         }
         case 'reset': {
             if (data.confirmed !== true) return refused('Confirmation requise.');
             const result = await voice.resetRoom(channel, room);
             return applied('Vocal réinitialisé : ' + result.name + ', ' + (result.limit ? result.limit + ' places' : 'places illimitées') + ', accès ouvert, listes et restrictions vidées.'
-                + (result.statusCleared ? '' : ' Le statut n’a pas pu être effacé (permission « Définir le statut du salon vocal »).'));
+                + (result.statusCleared ? '' : ' Le statut n’a pas pu être effacé (permission « Définir le statut du salon vocal »).')
+                + (result.renamePending ? voice.RENAME_PENDING : ''));
         }
         case 'clearSaves': {
             if (data.confirmed !== true) return refused('Confirmation requise.');

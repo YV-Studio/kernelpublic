@@ -37,6 +37,46 @@ function serialize(guildId, action) {
     });
 }
 
+// Attend `job` au plus `waitMs`. Retourne { done, value } ; une erreur arrivée à temps est transmise, une erreur tardive est journalisée.
+async function within(job, waitMs) {
+    let timer;
+    let late = false;
+    const watched = job.then(value => ({ done: true, value }), error => {
+        if (!late) throw error;
+        logger.warn('vocal', 'Changement de vocal en arrière-plan impossible', error);
+        return { done: true };
+    });
+    const timeout = new Promise(resolve => { timer = setTimeout(() => { late = true; resolve({ done: false }); }, waitMs); });
+    try { return await Promise.race([watched, timeout]); } finally { clearTimeout(timer); }
+}
+
+// Discord limite le renommage d'un salon (2 fois par 10 minutes). discord.js fait alors attendre TOUTE modification faite avec
+// channel.edit, même sans nouveau nom : les vocaux du serveur restaient bloqués jusqu'à 10 minutes. On envoie donc à Discord
+// seulement ce qui change, et on n'attend jamais longtemps un renommage.
+const patchChannel = (channel, body) => channel.client.rest.patch(Routes.channel(channel.id), { body });
+
+// Change le nom et les places. Retourne { renamePending } : true si le nouveau nom arrivera plus tard.
+async function editRoom(channel, { name, limit }, { waitMs = limits.renameWaitMs } = {}) {
+    if (channel.userLimit !== limit) {
+        await patchChannel(channel, { user_limit: limit });
+        channel.userLimit = limit;
+    }
+    if (channel.name === name) return { renamePending: false };
+    const { done } = await within(channel.setName(name, 'Nom du vocal modifié'), waitMs);
+    return { renamePending: !done };
+}
+
+const RENAME_PENDING = ' Discord limite les changements de nom (2 par 10 minutes) : le nouveau nom arrivera dans quelques minutes.';
+
+// Dernière raison pour laquelle un vocal n'a pas été créé, par serveur : montrée par k!vocal config et k!diagnostic.
+const problems = new Map();
+function noteProblem(guild, reason) {
+    const last = problems.get(guild.id);
+    if (last?.reason !== reason || Date.now() - last.at > 10 * 60_000) logger.warn('vocal', 'Vocal non créé sur ' + guild.id + ' : ' + reason);
+    problems.set(guild.id, { reason, at: Date.now() });
+}
+const lastProblem = guild => problems.get(guild.id) || null;
+
 function settingsFor(guild) {
     return getGuildConfig(guild.id).tempVoice;
 }
@@ -69,29 +109,28 @@ function roomName(config, member, info, profile) {
 // Applique un nouveau modèle de nom aux vocaux automatiques déjà ouverts : seuls ceux dont le nom est encore celui de l'ancien
 // modèle (ou le nom par défaut) sont renommés ; un nom choisi par le propriétaire n'est jamais touché.
 // Retourne la liste des salons qui n'ont pas pu être renommés.
+// Hors de la file du serveur : un renommage lent ne doit pas empêcher de créer ou de supprimer des vocaux.
 async function updateRoomNames(guild, previousTemplate, lobbyId = settingsFor(guild).lobbyId) {
-    return serialize(guild.id, async () => {
-        const config = getGuildConfig(guild.id);
-        const failures = [];
-        for (const [id, room] of Object.entries(config.tempVoice.rooms)) {
-            if (room.lobbyId !== lobbyId) continue;
-            const channel = guild.channels.cache.get(id);
-            if (channel?.type !== ChannelType.GuildVoice) continue;
-            try {
-                const owner = guild.members.cache.get(room.ownerId) || await guild.members.fetch(room.ownerId).catch(() => null);
-                if (!owner) continue; // propriétaire parti du serveur : rien à renommer
-                const previous = roomName(config, owner, { template: previousTemplate }, null);
-                const fallback = roomName(config, owner, { template: null }, null);
-                if (channel.name !== previous && channel.name !== fallback) continue;
-                const name = roomName(config, owner, lobbyInfo(guild, room.lobbyId), null);
-                if (name !== channel.name) await channel.setName(name, 'Modèle de nom modifié');
-            } catch (error) {
-                failures.push(id);
-                logger.warn('vocal', 'Application du modèle impossible pour le salon ' + id, error);
-            }
+    const config = getGuildConfig(guild.id);
+    const failures = [];
+    for (const [id, room] of Object.entries(config.tempVoice.rooms)) {
+        if (room.lobbyId !== lobbyId) continue;
+        const channel = guild.channels.cache.get(id);
+        if (channel?.type !== ChannelType.GuildVoice) continue;
+        try {
+            const owner = guild.members.cache.get(room.ownerId) || await guild.members.fetch(room.ownerId).catch(() => null);
+            if (!owner) continue; // propriétaire parti du serveur : rien à renommer
+            const previous = roomName(config, owner, { template: previousTemplate }, null);
+            const fallback = roomName(config, owner, { template: null }, null);
+            if (channel.name !== previous && channel.name !== fallback) continue;
+            const name = roomName(config, owner, lobbyInfo(guild, room.lobbyId), null);
+            if (name !== channel.name) await channel.setName(name, 'Modèle de nom modifié');
+        } catch (error) {
+            failures.push(id);
+            logger.warn('vocal', 'Application du modèle impossible pour le salon ' + id, error);
         }
-        return failures;
-    });
+    }
+    return failures;
 }
 
 // Comme updateRoomNames, mais sans bloquer plus de `waitMs` : Discord limite le renommage d'un salon (2 fois par 10 minutes), les
@@ -183,7 +222,8 @@ async function changeRoom(channel, room, updates) {
             if (error.code !== RESTJSONErrorCodes.UnknownMember) throw error;
         }
     }));
-    await channel.permissionOverwrites.set(buildOverwrites(channel.guild, channel.parent, next));
+    const overwrites = buildOverwrites(channel.guild, channel.parent, next);
+    await patchChannel(channel, { permission_overwrites: overwrites.map(entry => ({ ...entry, allow: String(entry.allow), deny: String(entry.deny) })) });
     Object.assign(room, updates);
     saveGuildConfig(channel.guild.id);
 }
@@ -224,11 +264,11 @@ function activeSlot(profile) {
     return profile.slots[profile.active] || profile.slots.find(Boolean) || null;
 }
 
-function saveProfile(guild, channel, room, slot = null) {
+function saveProfile(guild, channel, room, slot = null, name = channel.name) {
     const profile = profileOf(guild, room.ownerId, { create: true });
     const index = slot === null ? profile.active : slot;
     profile.slots[index] = {
-        name: channel.name, limit: channel.userLimit, mode: room.mode, disabled: [...room.disabled], savedAt: Date.now(),
+        name, limit: channel.userLimit, mode: room.mode, disabled: [...room.disabled], savedAt: Date.now(),
     };
     profile.active = index;
     saveGuildConfig(guild.id);
@@ -254,12 +294,12 @@ async function resetRoom(channel, room) {
     const limit = info.limit || 0;
 
     await changeRoom(channel, room, { mode: 'ouvert', allowed: [], blocked: [], disabled: [] });
-    if (channel.name !== name || channel.userLimit !== limit) await channel.edit({ name, userLimit: limit });
+    const { renamePending } = await editRoom(channel, { name, limit });
     let statusCleared = true;
     if (room.status) {
         statusCleared = await setStatus(channel, room, '').then(() => true, () => false);
     }
-    return { name, limit, statusCleared };
+    return { name, limit, statusCleared, renamePending };
 }
 
 async function setStatus(channel, room, status) {
@@ -310,8 +350,9 @@ async function createRoom(guild, lobby, member, refreshPanel, info) {
     const settings = settingsFor(guild);
     const config = getGuildConfig(guild.id);
     const category = info.categoryId ? guild.channels.cache.get(info.categoryId) : lobby.parent;
-    if (info.categoryId && category?.type !== ChannelType.GuildCategory) return;
-    if (!canConfigure(lobby, category) || !canJoinCategory(category, member)) return;
+    if (info.categoryId && category?.type !== ChannelType.GuildCategory) return noteProblem(guild, 'la catégorie de destination n\'existe plus');
+    if (!canConfigure(lobby, category)) return noteProblem(guild, 'il manque des permissions à Kernel');
+    if (!canJoinCategory(category, member)) return noteProblem(guild, 'le membre n\'a pas accès à la catégorie de destination');
     if (info.roleId && !member.roles.cache.has(info.roleId)) return; // Pro : seul le rôle choisi peut créer un vocal
 
     const existing = Object.keys(settings.rooms)
@@ -325,7 +366,7 @@ async function createRoom(guild, lobby, member, refreshPanel, info) {
     // Protection contre les créations en boucle (entrer et sortir du salon de création) et contre le remplissage du serveur.
     const cooldownKey = guild.id + ':' + member.id;
     if (Date.now() - (lastCreate.get(cooldownKey) || 0) < limits.createCooldownMs) return;
-    if (Object.keys(settings.rooms).length >= limits.maxRooms) return;
+    if (Object.keys(settings.rooms).length >= limits.maxRooms) return noteProblem(guild, 'trop de vocaux temporaires ouverts (' + limits.maxRooms + ')');
     lastCreate.set(cooldownKey, Date.now());
     if (lastCreate.size > 500) for (const [k, at] of lastCreate) if (Date.now() - at > 60_000) lastCreate.delete(k);
 
@@ -353,6 +394,7 @@ async function createRoom(guild, lobby, member, refreshPanel, info) {
     } finally {
         if (!moved) await removeIfEmpty(channel);
     }
+    problems.delete(guild.id);
     if (moved) await refreshPanel(channel, room, { create: true });
 }
 
@@ -373,7 +415,12 @@ async function handleVoiceChange(oldState, newState, refreshPanel) {
         if (!info) return;
         const lobby = guild.channels.cache.get(to);
         if (lobby && guild.voiceStates.cache.get(member.id)?.channelId === to) {
-            await createRoom(guild, lobby, member, refreshPanel, info);
+            try {
+                await createRoom(guild, lobby, member, refreshPanel, info);
+            } catch (error) {
+                noteProblem(guild, 'Discord a refusé (' + error.message + ')');
+                throw error;
+            }
         }
     });
 }
@@ -399,6 +446,7 @@ async function reconcileAll(guilds, refreshPanel) {
 const resetCooldowns = () => lastCreate.clear();
 
 module.exports = {
+    editRoom, RENAME_PENDING, lastProblem, basePermissions,
     SLOTS, profileOf, activeSlot, clearProfile, resetRoom, resetCooldowns, lobbyInfo, media, modes, listLimit, serialize, settingsFor, canConfigure, canJoinCategory, buildOverwrites,
     controlledRoom, changeRoom, transfer, saveProfile, setStatus, handleVoiceChange, reconcileAll, updateRoomNames, renameOpenRooms, TEMPLATE_RENAME_FAILED, TEMPLATE_RENAME_PENDING,
 };

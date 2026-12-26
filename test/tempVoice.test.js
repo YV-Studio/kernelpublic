@@ -2,8 +2,9 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const http = require('node:http');
 const {
-    ChannelType, Collection, OverwriteType, PermissionFlagsBits: P, PermissionsBitField,
+    ChannelType, Collection, OverwriteType, PermissionFlagsBits: P, PermissionsBitField, REST,
 } = require('discord.js');
 const { BOT_ID, USER_ID, ROLE_ID, fakeMessage } = require('./helpers');
 const voice = require('../src/services/tempVoice');
@@ -13,6 +14,8 @@ const { applyAction } = require('../src/services/bridge/actions');
 const { ensureEmojis } = require('../src/services/emojis');
 const { applyVoiceControl, describeSaves } = require('../src/services/tempVoiceControls');
 const { getGuildConfig } = require('../src/storage/guildConfig');
+const { runDiagnostic } = require('../src/services/diagnostic');
+const { tempVoice: limits } = require('../src/config');
 
 const MEMBER_ID = '666666666666666666';
 const LOBBY_ID = '333333333333333333';
@@ -39,7 +42,15 @@ function fixture(guildId = GUILD_ID) {
         },
         permissionOverwrites: { set: async () => {} },
         delete: async () => { guild.channels.cache.delete(ROOM_ID); },
+        setName: async name => { roomChannel.name = name; },
     };
+    // Faux Discord : reçoit la requête PATCH du salon, permissions en texte comme dans la vraie API.
+    roomChannel.client = { rest: { put: async () => {}, patch: async (route, { body }) => {
+        assert.equal(route, '/channels/' + ROOM_ID);
+        assert.equal('name' in body, false, 'un changement sans nouveau nom ne doit pas compter comme un renommage');
+        if (body.permission_overwrites) await roomChannel.permissionOverwrites.set(body.permission_overwrites.map(entry => ({ ...entry, allow: BigInt(entry.allow), deny: BigInt(entry.deny) })));
+        JSON.stringify(body);
+    } } };
     const created = [];
     const place = (member, channelId) => {
         const state = { guild, member, channelId };
@@ -203,7 +214,6 @@ test('les boutons appliquent puis réutilisent un profil sauvegardé', async () 
     assert.equal(applied[0].find(entry => entry.id === guild.id).deny, P.Connect);
     roomChannel.name = 'Salon de jeu';
     roomChannel.userLimit = 5;
-    roomChannel.edit = async patch => Object.assign(roomChannel, patch);
     const menus = [];
     const pick = (action, value) => handle({
         guild, user, channelId: ROOM_ID, customId: 'tempvoice:' + ROOM_ID + ':' + action, values: [value],
@@ -252,7 +262,7 @@ test('le site voit seulement les vocaux que le membre possède et occupe', async
 });
 
 test('le bot refuse les demandes web expirées et les purges sans confirmation', async () => {
-    const { guild, user, roomChannel, place } = fixture('733333333333333333');
+    const { guild, user, place } = fixture('733333333333333333');
     const client = { guilds: { cache: new Collection([[guild.id, guild]]) } };
     voice.settingsFor(guild).lobbyId = LOBBY_ID;
     await voice.handleVoiceChange({ channelId: null }, place(user, LOBBY_ID), async () => {});
@@ -267,7 +277,6 @@ test('le bot refuse les demandes web expirées et les purges sans confirmation',
     assert.match((await applyAction(client, action)).message, /Confirme/);
     action.value = { op: 'settings', roomId: ROOM_ID, data: { name: 'Nouveau nom', limit: -1 } };
     assert.equal((await applyAction(client, action)).ok, false);
-    roomChannel.edit = async data => { Object.assign(roomChannel, { name: data.name, userLimit: data.userLimit }); };
     action.value.data.limit = 4;
     assert.equal((await applyAction(client, action)).data.rooms[0].limit, 4);
 });
@@ -394,8 +403,6 @@ test('le panneau réutilise les emojis installés et garde les boutons utilisabl
 
 function saveFixture(guildId) {
     const f = fixture(guildId);
-    f.roomChannel.edit = async patch => Object.assign(f.roomChannel, patch);
-    f.roomChannel.client = { rest: { put: async () => {} } };
     voice.settingsFor(f.guild).lobbyId = LOBBY_ID;
     voice.resetCooldowns();
     return f;
@@ -645,4 +652,79 @@ test('modèle depuis le site : un renommage trop lent ne bloque pas la confirmat
     await new Promise(resolve => setTimeout(resolve, 400));
     assert.equal(f.roomChannel.name, 'Salon de Test', 'le renommage a bien fini en arrière-plan');
     assert.ok(renamedAt > 0);
+});
+
+// ----- Limite de renommage de Discord et vocaux non créés -----
+
+test('renommage limité par Discord : les autres vocaux, les places et les permissions ne sont pas bloqués', async () => {
+    const received = [];
+    let renames = 0;
+    const server = http.createServer((req, res) => {
+        let raw = '';
+        req.on('data', part => { raw += part; });
+        req.on('end', () => {
+            const body = JSON.parse(raw);
+            const limited = 'name' in body && ++renames === 2; // le 2e renommage est refusé pendant 2 s
+            received.push(Object.keys(body)[0] + (limited ? ' (429)' : ''));
+            res.writeHead(limited ? 429 : 200, {
+                'content-type': 'application/json', 'x-ratelimit-bucket': 'b', 'x-ratelimit-limit': '50', 'x-ratelimit-remaining': '40',
+                'x-ratelimit-reset-after': '0.1', ...(limited ? { 'retry-after': '2' } : {}),
+            });
+            res.end(JSON.stringify(limited ? { message: 'limite', retry_after: 2, global: false } : { id: ROOM_ID }));
+        });
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const rest = new REST({ api: 'http://127.0.0.1:' + server.address().port }).setToken('test');
+    const previousWait = limits.renameWaitMs;
+    limits.renameWaitMs = 100;
+    try {
+        const f = saveFixture('830000000000000001');
+        const current = await openRoom(f);
+        f.roomChannel.client = { rest };
+        f.roomChannel.setName = async name => { await rest.patch('/channels/' + ROOM_ID, { body: { name } }); f.roomChannel.name = name; };
+        const run = (op, data) => voice.serialize(f.guild.id, () => control(current, op, data));
+        assert.equal((await run('settings', { name: 'Un', limit: 0 })).message, 'Nom et places mis à jour.');
+
+        const started = Date.now();
+        assert.match((await run('settings', { name: 'Deux', limit: 3 })).message, /le nouveau nom arrivera/);
+        assert.equal(f.roomChannel.userLimit, 3);
+        assert.equal((await run('mode', { mode: 'ferme' })).ok, true);
+        // Le vocal vidé est supprimé et un nouveau est créé, sans attendre la fin de la limite.
+        await leaveAndRejoin(f);
+        assert.equal(f.created.length, 2);
+        assert.ok(Date.now() - started < 1200, 'bloqué ' + (Date.now() - started) + ' ms');
+        assert.deepEqual(received, ['name', 'user_limit', 'name (429)', 'permission_overwrites']);
+
+        await new Promise(resolve => setTimeout(resolve, 2300));
+        assert.equal(received.at(-1), 'name', 'le renommage finit tout seul');
+    } finally {
+        limits.renameWaitMs = previousWait;
+        server.closeAllConnections();
+        server.close();
+    }
+});
+
+test('vocal non créé : la raison est gardée, montrée par le diagnostic, puis oubliée après une réussite', async () => {
+    const f = saveFixture('830000000000000002');
+    const create = f.guild.channels.create;
+    f.guild.channels.create = async () => { throw new Error('Missing Permissions'); };
+    await assert.rejects(openRoom(f), /Missing Permissions/);
+    assert.match(voice.lastProblem(f.guild).reason, /Missing Permissions/);
+    const line = () => runDiagnostic(f.guild).find(entry => entry.feature === 'Vocaux temporaires').problems.join('\n');
+    f.guild.roles = { cache: new Collection() };
+    assert.match(line(), /Dernier vocal non créé/);
+
+    const weak = new PermissionsBitField(P.ViewChannel);
+    const permissionsFor = f.lobby.permissionsFor;
+    f.lobby.permissionsFor = () => weak;
+    voice.resetCooldowns();
+    await openRoom(f);
+    assert.match(voice.lastProblem(f.guild).reason, /permissions/);
+
+    f.lobby.permissionsFor = permissionsFor;
+    f.guild.channels.create = create;
+    voice.resetCooldowns();
+    assert.ok(await openRoom(f));
+    assert.equal(voice.lastProblem(f.guild), null);
+    assert.doesNotMatch(line(), /Dernier vocal/);
 });
