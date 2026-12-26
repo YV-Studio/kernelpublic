@@ -18,7 +18,7 @@ function describe(guild, channel, room) {
         saves: describeSaves(guild, room.ownerId), // les 3 emplacements de sauvegarde du propriétaire
         present: [...channel.members.values()]
             .filter(member => member.id !== room.ownerId && !member.user.bot
-                && !isUserBlacklisted(member.id) && voice.canJoinCategory(channel.parent, member))
+                && !isUserBlacklisted(member.id) && voice.canJoinRoom(channel, room, member))
             .map(member => ({ id: member.id, name: member.displayName || member.id })),
     };
 }

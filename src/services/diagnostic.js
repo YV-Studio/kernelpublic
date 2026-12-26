@@ -63,10 +63,10 @@ function runDiagnostic(guild) {
         const have = category ? category.permissionsFor(me) : me.permissions;
         const lack = need.filter((bit) => !have?.has(bit)).map(label);
         if (lack.length) out.push(`Catégorie de destination : il manque ${lack.join(', ')}`);
-        // Discord refuse de créer un salon qui reprend une permission de la catégorie que le bot n'a pas lui-même.
-        const copied = [...(category?.permissionOverwrites?.cache.values() || [])].reduce((bits, entry) => bits | entry.allow.bitfield | entry.deny.bitfield, 0n);
+        // Les vocaux reprennent les permissions du salon de création : Discord refuse celles que le bot n'a pas lui-même.
+        const copied = [...(lobby.permissionOverwrites?.cache?.values() || [])].reduce((bits, entry) => bits | entry.allow.bitfield | entry.deny.bitfield, 0n);
         const lent = Object.values(P).filter((bit) => (copied & bit) && !me.permissions.has(bit)).map(label);
-        if (lent.length) out.push(`Catégorie de destination : elle règle des permissions que je n'ai pas sur le serveur (${lent.join(', ')})`);
+        if (lent.length) out.push(`Salon de création : il règle des permissions que je n'ai pas sur le serveur, donc je ne peux pas les copier (${lent.join(', ')})`);
         const failed = lastProblem(guild);
         if (failed) out.push(`Dernier vocal non créé (<t:${Math.floor(failed.at / 1000)}:R>) : ${failed.reason}`);
         if (!me.permissions.has(P.SetVoiceChannelStatus)) out.push('Statut du salon vocal : il manque « Définir le statut du salon vocal » (le bouton Statut ne marchera pas)');

@@ -728,3 +728,64 @@ test('vocal non créé : la raison est gardée, montrée par le diagnostic, puis
     assert.equal(voice.lastProblem(f.guild), null);
     assert.doesNotMatch(line(), /Dernier vocal/);
 });
+
+// Vraies règles de Discord : droits du serveur, puis @everyone, rôles et membre du salon.
+function lobbyWithPermissions(f, entries) {
+    const cache = new Collection(entries.map(([id, type, allow, deny]) => [id, { id, type, allow: new PermissionsBitField(allow), deny: new PermissionsBitField(deny) }]));
+    f.lobby.permissionOverwrites = { cache };
+}
+
+test('un vocal créé reprend les permissions du salon de création, pas celles de la catégorie', async () => {
+    const f = fixture('840000000000000001');
+    const base = new PermissionsBitField([P.ViewChannel, P.Connect, P.Speak, P.Stream]);
+    f.lobby.permissionsFor = member => member.id === BOT_ID ? new PermissionsBitField(PermissionsBitField.All) : base;
+    f.lobby.parent = {
+        permissionsFor: () => new PermissionsBitField(PermissionsBitField.All),
+        permissionOverwrites: { cache: new Collection([[MEMBER_ID, { id: MEMBER_ID, type: OverwriteType.Member, allow: new PermissionsBitField(P.Speak), deny: new PermissionsBitField(P.Stream) }]]) },
+    };
+    lobbyWithPermissions(f, [
+        [f.guild.id, OverwriteType.Role, 0n, P.ViewChannel],
+        [ROLE_ID, OverwriteType.Role, [P.ViewChannel, P.Connect, P.Speak, P.Stream, P.UseSoundboard], P.CreateInstantInvite],
+    ]);
+    const settings = voice.settingsFor(f.guild);
+    settings.lobbyId = LOBBY_ID;
+    voice.resetCooldowns();
+    await voice.handleVoiceChange({ channelId: null }, f.place(f.user, LOBBY_ID), async () => {});
+
+    const perms = new Map(f.created[0].permissionOverwrites.map(entry => [entry.id, entry]));
+    assert.equal(perms.get(f.guild.id).deny, P.ViewChannel);
+    assert.equal(perms.get(ROLE_ID).allow, P.ViewChannel | P.Connect | P.Speak | P.Stream | P.UseSoundboard);
+    assert.equal(perms.get(ROLE_ID).deny, P.CreateInstantInvite);
+    assert.equal(perms.has(MEMBER_ID), false, 'la catégorie ne doit plus être copiée');
+
+    // Fermer puis rouvrir : les permissions du salon de création reviennent.
+    let sent;
+    f.roomChannel.permissionOverwrites.set = async entries => { sent = new Map(entries.map(entry => [entry.id, entry])); };
+    const room = settings.rooms[ROOM_ID];
+    await voice.changeRoom(f.roomChannel, room, { mode: 'ferme' });
+    assert.equal(sent.get(ROLE_ID).allow & P.Connect, 0n);
+    await voice.changeRoom(f.roomChannel, room, { mode: 'ouvert' });
+    assert.equal(sent.get(ROLE_ID).allow, perms.get(ROLE_ID).allow);
+
+    // Salon de création supprimé : un vocal réservé ne devient pas public.
+    f.roomChannel.permissionsFor = () => base;
+    f.roomChannel.permissionOverwrites.cache = f.lobby.permissionOverwrites.cache;
+    f.guild.channels.cache.delete(LOBBY_ID);
+    await voice.changeRoom(f.roomChannel, room, {});
+    assert.equal(sent.get(f.guild.id).deny, P.ViewChannel);
+});
+
+test('Kernel sans Administrateur : il copie seulement ce qu\'il a le droit d\'accorder et garde l\'accès au panneau', () => {
+    const f = fixture('840000000000000002');
+    f.guild.members.me.permissions = new PermissionsBitField([P.ViewChannel, P.Connect, P.Speak, P.MoveMembers, P.ManageChannels, P.ManageRoles, P.SendMessages, P.ReadMessageHistory, P.EmbedLinks]);
+    lobbyWithPermissions(f, [
+        [f.guild.id, OverwriteType.Role, 0n, P.SendMessages],
+        [ROLE_ID, OverwriteType.Role, [P.Speak, P.ManageRoles, P.PrioritySpeaker], 0n],
+    ]);
+    const result = new Map(voice.buildOverwrites(f.guild, f.lobby, { ownerId: USER_ID, mode: 'ouvert', allowed: [], blocked: [], disabled: [] }).map(entry => [entry.id, entry]));
+    assert.equal(result.get(ROLE_ID).allow, P.Speak);
+    assert.equal(result.get(f.guild.id).deny, P.SendMessages);
+    const own = result.get(BOT_ID).allow;
+    assert.equal(own & (P.SendMessages | P.EmbedLinks | P.ManageChannels), P.SendMessages | P.EmbedLinks | P.ManageChannels);
+    assert.equal(own & P.ManageRoles, 0n);
+});

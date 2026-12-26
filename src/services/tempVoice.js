@@ -157,15 +157,22 @@ function canConfigure(lobby, category) {
         && basePermissions(category, bot)?.has(required));
 }
 
-function basePermissions(category, member) {
-    return category ? category.permissionsFor(member) : member.permissions;
+function basePermissions(source, member) {
+    return source ? source.permissionsFor(member) : member.permissions;
 }
 
-function canJoinCategory(category, member) {
-    return basePermissions(category, member)?.has(access) === true;
-}
+const canJoin = (source, member) => basePermissions(source, member)?.has(access) === true;
 
-function buildOverwrites(guild, category, room) {
+// Un vocal temporaire reprend les permissions de son salon de création, pas celles de la catégorie.
+// Salon de création supprimé : on garde les permissions actuelles du vocal, pour ne jamais ouvrir un vocal qui était réservé.
+const permissionSource = (channel, room) => channel.guild.channels.cache.get(room.lobbyId) || channel;
+const canJoinRoom = (channel, room, member) => canJoin(permissionSource(channel, room), member);
+
+function buildOverwrites(guild, source, room) {
+    const me = guild.members.me;
+    // Discord refuse qu'un bot accorde une permission qu'il n'a pas, et réserve « Gérer les permissions » aux administrateurs.
+    // Ces autorisations ne sont pas copiées ; les refus le sont toujours.
+    const grantable = me.permissions.has(P.Administrator) ? ~0n : me.permissions.bitfield & ~P.ManageRoles;
     let restricted = 0n;
     if (room.mode !== 'ouvert') restricted |= P.Connect;
     if (room.mode === 'prive') restricted |= P.ViewChannel;
@@ -173,10 +180,10 @@ function buildOverwrites(guild, category, room) {
 
     // Les autorisations explicites des rôles/membres priment sur le refus de @everyone.
     const overwrites = new Map();
-    for (const entry of category?.permissionOverwrites.cache.values() || []) {
+    for (const entry of source?.permissionOverwrites?.cache?.values() || []) {
         overwrites.set(entry.id, {
             id: entry.id, type: entry.type,
-            allow: entry.allow.bitfield & ~restricted, deny: entry.deny.bitfield,
+            allow: entry.allow.bitfield & grantable & ~restricted, deny: entry.deny.bitfield,
         });
     }
 
@@ -191,12 +198,12 @@ function buildOverwrites(guild, category, room) {
     for (const id of room.blocked) set(id, OverwriteType.Member, 0n, P.Connect);
     for (const id of [room.ownerId, ...room.allowed]) {
         const member = guild.members.cache.get(id);
-        if (!member || !canJoinCategory(category, member)) continue;
-        const base = basePermissions(category, member);
+        if (!member || !canJoin(source, member)) continue;
+        const base = basePermissions(source, member);
         set(id, OverwriteType.Member, access | (base.bitfield & restricted));
     }
-    // Kernel doit pouvoir publier ou réparer le panneau même si le chat est verrouillé.
-    set(guild.members.me.id, OverwriteType.Member, access | (restricted & P.SendMessages));
+    // Kernel doit pouvoir gérer le vocal et son panneau même si le salon de création interdit d'écrire.
+    set(me.id, OverwriteType.Member, access | (required.reduce((bits, bit) => bits | bit, 0n) & grantable & ~P.ManageRoles));
     return [...overwrites.values()];
 }
 
@@ -222,7 +229,7 @@ async function changeRoom(channel, room, updates) {
             if (error.code !== RESTJSONErrorCodes.UnknownMember) throw error;
         }
     }));
-    const overwrites = buildOverwrites(channel.guild, channel.parent, next);
+    const overwrites = buildOverwrites(channel.guild, permissionSource(channel, next), next);
     await patchChannel(channel, { permission_overwrites: overwrites.map(entry => ({ ...entry, allow: String(entry.allow), deny: String(entry.deny) })) });
     Object.assign(room, updates);
     saveGuildConfig(channel.guild.id);
@@ -333,7 +340,7 @@ async function reconcile(guild, id, refreshPanel) {
     if (!channel.members.size) return removeIfEmpty(channel);
     if (channel.members.has(room.ownerId)) return;
 
-    const successor = channel.members.find(member => !member.user.bot && canJoinCategory(channel.parent, member)
+    const successor = channel.members.find(member => !member.user.bot && canJoinRoom(channel, room, member)
         && !room.blocked.includes(member.id) && !isUserBlacklisted(member.id));
     if (!successor) return;
     await transfer(channel, room, successor);
@@ -352,7 +359,7 @@ async function createRoom(guild, lobby, member, refreshPanel, info) {
     const category = info.categoryId ? guild.channels.cache.get(info.categoryId) : lobby.parent;
     if (info.categoryId && category?.type !== ChannelType.GuildCategory) return noteProblem(guild, 'la catégorie de destination n\'existe plus');
     if (!canConfigure(lobby, category)) return noteProblem(guild, 'il manque des permissions à Kernel');
-    if (!canJoinCategory(category, member)) return noteProblem(guild, 'le membre n\'a pas accès à la catégorie de destination');
+    if (!canJoin(lobby, member)) return noteProblem(guild, 'le membre n\'a pas accès au salon de création');
     if (info.roleId && !member.roles.cache.has(info.roleId)) return; // Pro : seul le rôle choisi peut créer un vocal
 
     const existing = Object.keys(settings.rooms)
@@ -382,7 +389,7 @@ async function createRoom(guild, lobby, member, refreshPanel, info) {
         parent: category?.id,
         nsfw: lobby.nsfw || undefined,
         userLimit: profile?.limit ?? info.limit ?? 0,
-        permissionOverwrites: buildOverwrites(guild, category, room),
+        permissionOverwrites: buildOverwrites(guild, lobby, room),
         reason: 'Création d’un salon vocal temporaire',
     });
     settings.rooms[channel.id] = room;
@@ -447,6 +454,6 @@ const resetCooldowns = () => lastCreate.clear();
 
 module.exports = {
     editRoom, RENAME_PENDING, lastProblem, basePermissions,
-    SLOTS, profileOf, activeSlot, clearProfile, resetRoom, resetCooldowns, lobbyInfo, media, modes, listLimit, serialize, settingsFor, canConfigure, canJoinCategory, buildOverwrites,
+    SLOTS, profileOf, activeSlot, clearProfile, resetRoom, resetCooldowns, lobbyInfo, media, modes, listLimit, serialize, settingsFor, canConfigure, canJoinRoom, buildOverwrites,
     controlledRoom, changeRoom, transfer, saveProfile, setStatus, handleVoiceChange, reconcileAll, updateRoomNames, renameOpenRooms, TEMPLATE_RENAME_FAILED, TEMPLATE_RENAME_PENDING,
 };

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.25.1
+
+- Un vocal temporaire reprend maintenant les permissions de son **salon de création** (avant : celles de la catégorie). Règle le salon de création, les vocaux suivent.
+- Les vocaux déjà ouverts prennent ces permissions au prochain changement (ouvert, fermé, privé...).
+- Si le salon de création donne une permission que le bot n'a pas, elle n'est pas copiée : `k!diagnostic` la montre.
+
 ## 1.25.0
 
 - Site : bouton « Se connecter avec Discord ». Le bot vérifie l'identité, le site n'a pas besoin de joindre Discord (`DISCORD_CLIENT_SECRET`).

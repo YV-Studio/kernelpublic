@@ -26,8 +26,8 @@ async function setListed(channel, room, { list, memberId, enabled }) {
             throw error;
         });
         if (!member) return refused('Membre introuvable sur ce serveur.');
-        if (list === 'allowed' && !voice.canJoinCategory(channel.parent, member)) {
-            return refused('Ce membre doit déjà avoir accès aux vocaux de cette catégorie.');
+        if (list === 'allowed' && !voice.canJoinRoom(channel, room, member)) {
+            return refused('Ce membre doit déjà avoir accès au salon de création.');
         }
         if (list === 'blocked' && member.permissions.has(P.Administrator)) {
             return refused('Les administrateurs gardent l’accès aux salons.');
@@ -126,7 +126,7 @@ async function applyVoiceControl(channel, room, op, data = {}) {
         case 'transfer': {
             const member = typeof data.memberId === 'string' ? channel.members.get(data.memberId) : null;
             if (!member || member.user.bot || isUserBlacklisted(member.id) || member.id === room.ownerId
-                || !voice.canJoinCategory(channel.parent, member)) {
+                || !voice.canJoinRoom(channel, room, member)) {
                 return refused('Choisis un autre membre humain actuellement dans ce vocal.');
             }
             await voice.transfer(channel, room, member);
