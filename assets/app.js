@@ -424,13 +424,13 @@ function takeCodeFromHash() {
 
 function login(status, linkError) {
   $('#root').innerHTML = `<div class="center"><div><h1><b style="color:var(--accent)">Kernel</b> Dashboard</h1><p class="sub">Gère ton serveur depuis le navigateur : statistiques, modération, réglages.</p>
-<div class="card" style="text-align:left"><b>Se connecter</b>
+${status.oauth ? '<p><a class="btn" href="login.php">Se connecter avec Discord</a></p>' : ''}
+<div class="card" style="text-align:left"><b>${status.oauth ? 'Ou avec un code' : 'Se connecter'}</b>
 ${linkError ? `<div class="banner" style="margin:10px 0">Le lien n'a pas marché : ${esc(linkError)}</div>` : ''}
 <ol style="padding-left:20px;margin:10px 0"><li>Écris <code>k!dashboard</code> au bot, <b>en message privé</b>.</li><li><b>Sur téléphone</b> : touche le bouton <b>Ouvrir le tableau de bord</b> du message, tu es connecté en un clic.</li><li><b>Sinon</b> : tape ici le code de 8 lettres.</li></ol>
 <form id="codeForm" class="codebox"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" inputmode="text" spellcheck="false" placeholder="ABCD-EFGH"><button class="btn" type="submit">Connexion</button></form>
 <div id="codeError" class="fresh" style="margin:8px 0 0;color:var(--bad)"></div>
-<div class="fresh" style="margin:8px 0 0">Le code et le lien valent 5 minutes et ne servent qu'une fois. En te connectant, tu acceptes les <a href="legal.php?p=cgu">conditions d'utilisation</a>. Ne les donne à personne : ils ouvrent ton accès.${status.botOnline === false ? '<br><b>Le bot ne répond pas en ce moment : ils ne marcheront qu\'à son retour.</b>' : ''}</div></div>
-${status.oauth ? '<p><a class="btn" href="login.php">Se connecter avec Discord</a></p>' : ''}</div></div>`;
+<div class="fresh" style="margin:8px 0 0">Le code et le lien valent 5 minutes et ne servent qu'une fois. En te connectant, tu acceptes les <a href="legal.php?p=cgu">conditions d'utilisation</a>. Ne les donne à personne : ils ouvrent ton accès.${status.botOnline === false ? '<br><b>Le bot ne répond pas en ce moment : ils ne marcheront qu\'à son retour.</b>' : ''}</div></div></div></div>`;
   $('#codeForm').onsubmit = async (event) => {
     event.preventDefault();
     const box = $('#codeError');

@@ -14,9 +14,9 @@ le BOT appelle le SITE (pas besoin d'adresse publique pour le bot).
    - Sur le site, on se connecte avec un LIEN ou un CODE : ecris  k!dashboard  au bot EN MESSAGE PRIVE. Il repond avec un bouton
      "Ouvrir le tableau de bord" (un clic, ideal sur telephone) et un code de 8 caracteres (a taper sur le site).
      Le lien et le code valent 5 minutes, une seule fois.
-   - InfinityFree ne permet pas au site de joindre discord.com : l'ancienne connexion OAuth ne marche pas chez eux.
-     (Si ton hebergeur le permet : 'login_oauth' => true dans config.php + Client ID/Secret + redirection
-     https://TON-SITE/callback.php dans le portail Discord.)
+   - Bouton "Se connecter avec Discord" (facultatif). Le site ne joint pas Discord lui-meme : c'est le bot qui verifie.
+     Portail Discord > OAuth2 > Redirects : ajoute https://TON-SITE/callback.php
+     Puis mets le Client Secret dans DISCORD_CLIENT_SECRET du fichier agarder/.env du bot, et redemarre le bot.
 
 3. Prepare la configuration
    - Copie inc/config.sample.php en inc/config.php, puis remplis-le (base MySQL, bridge_secret, install_token).

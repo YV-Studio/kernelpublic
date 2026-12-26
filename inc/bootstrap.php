@@ -2,7 +2,7 @@
 // Fonctions communes : configuration, base de donnees, sessions, reponses JSON, signature du bot.
 declare(strict_types=1);
 
-const K_VERSION = '1.3.3';
+const K_VERSION = '1.4.0';
 
 // Coupe un texte UTF-8 a $max caracteres (sans dependre de l'extension mbstring, absente de certains hebergements).
 function kcut(string $text, int $max): string
@@ -163,6 +163,7 @@ function purge_expired(): void
     q('DELETE FROM k_login_codes WHERE expires_at < ?', [$now]);
     q('DELETE FROM k_login_fail WHERE at < ?', [$now - K_LOGIN_FAIL_WINDOW]);
     q('DELETE FROM k_actions WHERE field <> \'voice\' AND status IN (\'done\',\'failed\') AND created_at < ?', [$now - 7 * 86400]);
+    q('DELETE FROM k_actions WHERE field = \'oauth\' AND created_at < ?', [$now - 600]);
     q('DELETE FROM k_refresh WHERE requested_at < ?', [$now - 600]);
 }
 
@@ -245,6 +246,19 @@ function bot_online(): bool
 {
     $row = bot_row();
     return $row !== null && (time() - (int) $row['last_seen']) <= K_BOT_ONLINE_SECONDS;
+}
+
+// Bouton « Se connecter avec Discord » : le bot annonce l'identifiant de son application quand il a le Client Secret.
+function oauth_client_id(): ?string
+{
+    $id = bot_data()['oauthClientId'] ?? null;
+    return valid_snowflake($id) ? $id : null;
+}
+
+// Le cookie kstate garde un secret propre au navigateur. Discord ne voit que cette empreinte, differente de celle donnee au bot.
+function oauth_state(string $secret): string
+{
+    return hash('sha256', 'state|' . $secret);
 }
 
 function is_bot_owner(string $userId): bool

@@ -178,9 +178,7 @@ foreach ($rows as $r) {
 <p>Ce site n'utilise <b>aucun cookie publicitaire, de mesure d'audience ou de réseau social</b>. Il utilise seulement ceux qu'il faut pour se connecter et se protéger.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>Rôle</th><th>Durée</th></tr></thead><tbody>
 <tr><td data-label="Nom"><code>ksid</code></td><td data-label="Rôle">Te garder connecté au tableau de bord. Posé seulement à la connexion.</td><td data-label="Durée"><?= (int) (session_ttl() / 3600) ?> heures, ou jusqu'à la déconnexion</td></tr>
-<?php if (cfg('login_oauth', false)): ?>
-<tr><td data-label="Nom"><code>kstate</code></td><td data-label="Rôle">Protéger la connexion avec Discord contre les détournements.</td><td data-label="Durée">10 minutes</td></tr>
-<?php endif; ?>
+<tr><td data-label="Nom"><code>kstate</code></td><td data-label="Rôle">Protéger la connexion avec Discord contre les détournements. Posé seulement si tu utilises ce bouton.</td><td data-label="Durée">10 minutes</td></tr>
 <tr><td data-label="Nom"><code>__test</code></td><td data-label="Rôle">Posé par certains hébergeurs gratuits (InfinityFree), pour écarter les robots avant d'afficher le site.</td><td data-label="Durée">Fixée par l'hébergeur</td></tr>
 </tbody></table></div>
 <h2>Pourquoi il n'y a pas de bandeau</h2>

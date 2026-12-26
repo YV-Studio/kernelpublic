@@ -12,14 +12,6 @@ return [
     'db_user' => '',
     'db_pass' => '',
 
-    // CONNEXION : par defaut, par CODE (ecris k!dashboard au bot en message prive). Rien a configurer.
-    // La connexion "Se connecter avec Discord" (OAuth) demande que le site puisse joindre discord.com : InfinityFree ne le permet pas.
-    // Mets true seulement si install.php dit que le site joint discord.com, puis remplis les deux lignes suivantes.
-    'login_oauth' => false,
-    'discord_client_id' => '',
-    'discord_client_secret' => '',
-    // (Portail developpeur Discord > OAuth2 : identifiant de l'application et Client Secret.)
-
     // Secret partage avec le bot (DASHBOARD_API_SECRET dans agarder/.env). Au moins 32 caracteres.
     // Exemple pour en creer un : ouvre install.php, il en propose un.
     // [ ] A REMPLIR

@@ -10,10 +10,9 @@ require __DIR__ . '/inc/legal.php';
 $route = $_GET['r'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-$oauth = (bool) cfg('login_oauth', false) && cfg('discord_client_id', '') !== '' && cfg('discord_client_secret', '') !== '';
-
 if ($route === 'status') {
-    json_out(['oauth' => $oauth, 'botOnline' => bot_online()]);
+    $online = bot_online();
+    json_out(['oauth' => $online && oauth_client_id() !== null, 'botOnline' => $online]);
 }
 
 // Connexion par code : la personne ecrit k!dashboard au bot, tape le code ici. Aucun appel du site vers Discord.
