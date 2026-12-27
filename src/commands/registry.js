@@ -171,7 +171,7 @@ const commandDefinitions = [
         ],
     },
     {
-        name: 'addautorole', description: 'Ajouter un rôle automatique pour les nouveaux membres (max 10)',
+        name: 'addautorole', description: 'Ajouter un rôle donné à tous les membres, anciens et nouveaux (max 10)',
         options: [
             { name: 'role', description: 'Le rôle à ajouter', type: Option.Role, required: true },
         ],

@@ -4,6 +4,8 @@ const { limits } = require('../config');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const { denyUnlessPermitted, actorCanAssignRole } = require('../utils/permissions');
 const { replyEphemeral } = require('../utils/replies');
+const { syncAutoRoles } = require('../services/autoRoles');
+const logger = require('../utils/logger');
 
 module.exports = {
     name: 'addautorole',
@@ -21,6 +23,7 @@ module.exports = {
 
         config.autoRoleIds.push(role.id);
         saveGuildConfig(interaction.guild.id);
-        return replyEphemeral(interaction, `Le rôle **${role.name}** a été ajouté aux auto-rôles (${config.autoRoleIds.length}/${limits.autoRoles}).`);
+        syncAutoRoles(interaction.guild).catch((error) => logger.warn('autorole', 'Rattrapage interrompu', error));
+        return replyEphemeral(interaction, `Le rôle **${role.name}** a été ajouté aux auto-rôles (${config.autoRoleIds.length}/${limits.autoRoles}). Je le donne à **tous les membres**, anciens et nouveaux : sur un grand serveur, cela prend du temps.`);
     },
 };

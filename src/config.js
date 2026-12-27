@@ -12,7 +12,7 @@ const DAY = 24 * HOUR;
 
 module.exports = {
     BOT_NAME: 'Kernel',
-    BOT_VERSION: '1.26.0',
+    BOT_VERSION: '1.26.1',
     // Doit venir uniquement du .env : aucun identifiant personnel codé en dur dans le code source.
     OWNER_ID: process.env.BOT_OWNER_ID || null,
     TIMEZONE: process.env.BOT_TIMEZONE || 'Europe/Paris',
@@ -41,6 +41,7 @@ module.exports = {
         twitch: 5 * MINUTE,
         youtube: 5 * MINUTE,        // 2 unités de quota par vérification : 576 par jour et par chaîne
         tempRoles: 20_000,          // retrait des rôles temporaires à 20 secondes près
+        autoRoles: 10 * MINUTE,     // rattrapage des membres sans leurs auto-rôles
         confessions: 15_000,        // publication des confessions après leur délai
         dashboard: 10 * MINUTE,
         scheduledMessages: 5 * MINUTE,

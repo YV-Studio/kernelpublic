@@ -31,6 +31,7 @@ const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const { limits } = require('../config');
 const { runRetention } = require('../services/privacy');
 const { startInvites } = require('../services/invites');
+const { syncAllAutoRoles } = require('../services/autoRoles');
 
 // Purge des données qui ne servent plus (confessions anciennes, avertissements de salons supprimés...).
 async function runMaintenance() {
@@ -84,6 +85,7 @@ client.once(Events.ClientReady, async () => {
     startJob({ name: 'presence', intervalMs: jobs.presence, run: updatePresence, initialDelayMs: jobs.presence });
     startJob({ name: 'birthdays', intervalMs: jobs.birthdays, run: checkBirthdays, initialDelayMs: 10_000 });
     startJob({ name: 'tempRoles', intervalMs: jobs.tempRoles, run: checkTempRoles, initialDelayMs: 15_000 });
+    startJob({ name: 'autoRoles', intervalMs: jobs.autoRoles, run: syncAllAutoRoles, initialDelayMs: 30_000 });
     startJob({ name: 'scheduledMessages', intervalMs: jobs.scheduledMessages, run: checkScheduledMessages, initialDelayMs: 20_000 });
     startJob({ name: 'reminders', intervalMs: jobs.reminders, run: checkReminders, initialDelayMs: 5_000 });
     startJob({ name: 'twitch', intervalMs: jobs.twitch, run: checkTwitchLive, initialDelayMs: 10_000 });

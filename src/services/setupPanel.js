@@ -106,7 +106,7 @@ function buildPanelEmbed(guild) {
     ];
     const recommended = [
         line(state.rulesPublished ? 'OK' : 'Conseillé', 'Règlement', state.rulesPublished ? 'publié.' : `\`${PREFIX}reglement editer\` puis \`${PREFIX}reglement publier\` (bouton « Accepter » avec rôle).`),
-        line(state.autoRoles > 0 ? 'OK' : 'Conseillé', 'Rôles automatiques', state.autoRoles > 0 ? `${state.autoRoles} rôle(s) donné(s) aux nouveaux membres.` : `\`${PREFIX}addautorole @rôle\` pour les nouveaux membres.`),
+        line(state.autoRoles > 0 ? 'OK' : 'Conseillé', 'Rôles automatiques', state.autoRoles > 0 ? `${state.autoRoles} rôle(s) donné(s) à tous les membres.` : `\`${PREFIX}addautorole @rôle\` pour tous les membres.`),
         line(state.canReadAudit ? 'OK' : 'Conseillé', 'Journal d\'audit', state.canReadAudit ? 'je vois qui a banni, expulsé ou mis en timeout dans Discord : ces actions entrent dans l\'historique des cas.' : 'donne-moi la permission « Voir les logs du serveur » pour savoir QUI a banni ou expulsé à la main (sinon l\'auteur reste inconnu).'),
         line(state.config.antiSpam ? 'OK' : 'Conseillé', 'Anti-spam', state.config.antiSpam ? 'activé.' : `\`${PREFIX}antispam activer\`.`),
         line('Info', 'Préfixe des commandes', `\`${state.prefix}\` (modifiable avec \`${PREFIX}prefixe\`). Mentionner le bot (\`@${BOT_NAME} help\`) marche toujours.`),

@@ -51,6 +51,11 @@ function runDiagnostic(guild) {
     });
     add('Salon des logs', Boolean(config.logChannelId), () => [chanPerms(config.logChannelId, send, 'Logs')]);
 
+    add('Auto-rôles', config.autoRoleIds.length > 0, () => [
+        !me.permissions.has(P.ManageRoles) ? 'Il manque « Gérer les rôles »' : null,
+        ...config.autoRoleIds.map((id) => roleProblem(guild, me, id, 'Auto-rôle')),
+    ]);
+
     add('Suivi des invitations', config.invites.enabled, () => [
         !me.permissions.has(P.ManageGuild) ? 'Il manque « Gérer le serveur » (lecture des invitations)' : null,
         config.invites.channelId ? chanPerms(config.invites.channelId, [P.ViewChannel, P.SendMessages], 'Salon des arrivées') : null,

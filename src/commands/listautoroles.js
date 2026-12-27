@@ -16,7 +16,7 @@ module.exports = {
                 .setTitle(`Auto-rôles configurés (${autoRoleIds.length}/${limits.autoRoles})`)
                 .setDescription(autoRoleIds.map((id, index) => `**${index + 1}.** <@&${id}>`).join('\n'))
                 .setColor('#00FFBB')
-                .setFooter({ text: 'Ces rôles sont attribués automatiquement aux nouveaux membres.' })
+                .setFooter({ text: 'Ces rôles sont donnés à tous les membres, anciens et nouveaux.' })
                 .setTimestamp()],
             flags: EPHEMERAL,
         });
