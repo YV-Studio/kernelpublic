@@ -106,7 +106,7 @@ test('erreur : la sous-commande fautive est mémorisée pour afficher la bonne s
         assert.fail('aurait dû échouer');
     } catch (error) {
         assert.equal(error.subcommand, 'ban');
-        assert.equal(formatUsage(definitions.get('moderation'), error.subcommand), 'k!moderation ban <@membre> [raison...]');
+        assert.equal(formatUsage(definitions.get('moderation'), error.subcommand), 'k!ban <@membre> [raison...]');
     }
 });
 

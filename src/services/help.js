@@ -1,7 +1,7 @@
 'use strict';
 
 // Manuel (!help) généré à partir du registre : chaque commande, chaque sous-commande et chaque argument
-// y figurent automatiquement, avec la syntaxe, les permissions requises et les raccourcis.
+// y figurent automatiquement, avec la syntaxe, et les permissions requises.
 
 const {
     EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, ApplicationCommandOptionType: Type,
@@ -14,7 +14,7 @@ const { legalUrl } = require('../utils/legalLinks');
 const { commandDefinitions } = require('../commands/registry');
 const { META, CATEGORIES, resolveAccess, describeAccess } = require('../commands/meta');
 const { formatUsage } = require('../prefix/usage');
-const { lookupCommand, getShortcut, shortcuts } = require('../prefix/lookup');
+const { lookupCommand, shortcuts } = require('../prefix/lookup');
 const { emojiText, emojiOption } = require('./emojis');
 
 const PAGE_BUDGET = 3300; // caractères d'entrées par page (limite Discord : 4096, en-tête compris)
@@ -59,8 +59,6 @@ function buildEntry(definition, leaf) {
     const lines = [`**\`${formatUsage(definition, leaf.subcommand)}\`**`, leaf.description];
 
     const details = [`Accès : ${describeAccess(access)}`];
-    const shortcut = leaf.subcommand && getShortcut(leaf.subcommand);
-    if (shortcut) details.push(`Raccourci : \`${PREFIX}${shortcut}\``);
     if (access.private) details.push('Réponse envoyée en message privé');
     lines.push(`> ${details.join(' - ')}`);
 
@@ -96,11 +94,6 @@ const totalCommands = () => CATEGORIES.reduce((total, category) => total + count
 const padCount = (count) => String(count).padStart(2, '0');
 const withEmoji = (name, text) => `${emojiText(name)} ${text}`.trim();
 
-function shortcutsText() {
-    const quick = [...shortcuts.keys()].map((name) => `\`${PREFIX}${name}\``).join(' ');
-    return `**Raccourcis de modération**\n${quick}\nExemple : \`${PREFIX}ban @membre\` équivaut à \`${PREFIX}moderation ban @membre\`.`;
-}
-
 let cachedPages = null;
 
 // Page 0 : accueil. Page 1 : guide de syntaxe. Ensuite : les pages de chaque catégorie, dans l'ordre du manuel.
@@ -108,7 +101,7 @@ function getPages() {
     if (cachedPages) return cachedPages;
     const pages = [
         { id: 'home', title: 'Accueil' },
-        { id: 'syntax', title: 'Guide de syntaxe', description: `${SYNTAX_GUIDE}\n\n${shortcutsText()}` },
+        { id: 'syntax', title: 'Guide de syntaxe', description: SYNTAX_GUIDE },
     ];
     for (const category of CATEGORIES) {
         const entries = categoryDefinitions(category.id).flatMap((definition) => leavesOf(definition).map((leaf) => buildEntry(definition, leaf)));
@@ -171,7 +164,7 @@ function buildHomeEmbed() {
             ...lines,
             '',
             `Tes données personnelles : \`${PREFIX}donnees voir\`.${legalUrl('confidentialite') ? ` [Confidentialité](${legalUrl('confidentialite')}) - [Conditions](${legalUrl('cgu')})` : ''}`,
-            `Syntaxe, raccourcis et permissions : choisis **Guide de syntaxe** dans le menu. Détail d'une commande : \`${PREFIX}help <commande>\`.`,
+            `Syntaxe et permissions : choisis **Guide de syntaxe** dans le menu. Détail d'une commande : \`${PREFIX}help <commande>\`.`,
         ].join('\n'))
         .setColor(COLORS.primary);
 }

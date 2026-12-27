@@ -5,7 +5,7 @@ const { commandDefinitions } = require('../commands/registry');
 
 const definitions = new Map(commandDefinitions.map((definition) => [definition.name, definition]));
 
-// Raccourcis : chaque sous-commande de !moderation s'écrit aussi seule (!ban = !moderation ban),
+// Chaque sous-commande de !moderation s'écrit seule (!ban). L'ancienne forme (!moderation ban) marche encore,
 // sauf si une autre commande porte déjà ce nom.
 const SHORTCUT_PARENT = 'moderation';
 const shortcuts = new Map();

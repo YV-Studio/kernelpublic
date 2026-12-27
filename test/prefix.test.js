@@ -77,7 +77,7 @@ test('k!prefixe : consulter, changer (administrateur), puis revenir au défaut',
 
     // Les erreurs d'arguments citent aussi le nouveau préfixe.
     const usage = await run('?ban', ADMIN);
-    assert.match(usage.sent[0].content, /`\?moderation ban/);
+    assert.match(usage.sent[0].content, /`\?ban/);
     assert.match(usage.sent[0].content, /`\?help ban`/);
 
     // Retour au défaut.

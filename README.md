@@ -19,7 +19,7 @@ Toutes les commandes s'écrivent dans un salon avec le préfixe `k!` (le bot n'u
 ## Écrire une commande
 
 ```
-!moderation ban @membre insultes répétées      !ban @membre insultes répétées   (raccourci)
+!ban @membre insultes répétées
 !rappel 30 sortir le pain du four
 !giveaway start 2h #annonces Carte cadeau gagnants:2
 !sondage creer "Quelle pizza ?" Margherita, Reine, 4 fromages duree:60
@@ -29,7 +29,7 @@ Toutes les commandes s'écrivent dans un salon avec le préfixe `k!` (le bot n'u
 - Un texte placé avant la fin (titre, question) s'entoure de guillemets s'il contient des espaces.
 - Une option peut s'écrire `nom:valeur` à n'importe quelle place ; certaines options facultatives ne s'écrivent que comme cela (`duree:60`, `gagnants:2`).
 - Les mentions (`@membre`, `@role`, `#salon`) et les identifiants sont acceptés. Une pièce jointe au message remplace les options de fichier (`k!config importer`, image de `k!partenariat`).
-- Les sous-commandes de `k!moderation` ont un raccourci : `k!ban`, `k!kick`, `k!mute`, `k!warn`, `k!clear`...
+- La modération s'écrit sans mot en plus : `k!ban`, `k!kick`, `k!mute`, `k!warn`, `k!clear`... L'ancienne forme (`k!moderation ban`) marche encore.
 - Une réponse qui était privée avec les commandes slash (liste des mots interdits, historique d'un membre, export de configuration, `k!viewserv`) est envoyée en **message privé**. Les panneaux de configuration (`k!youtube-set`, `k!reactionrole`, `k!twitch dashboard`) et le panneau de `k!confession` se suppriment seuls après quelques minutes.
 
 ## Installation

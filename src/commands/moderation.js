@@ -314,7 +314,7 @@ const handlers = {
         const everyone = guild.roles.everyone;
 
         // Si le salon est déjà verrouillé, on ne ré-enregistre rien : l'état d'origine doit rester celui d'avant le premier verrouillage.
-        if (config.lockedChannels[channel.id]) return replyEphemeral(interaction, 'Ce salon est déjà verrouillé. Utilise `k!moderation unlock`.');
+        if (config.lockedChannels[channel.id]) return replyEphemeral(interaction, 'Ce salon est déjà verrouillé. Utilise `k!unlock`.');
         const previous = sendMessagesState(channel, everyone.id);
         if (previous === false) return replyEphemeral(interaction, 'L\'envoi de messages est déjà interdit dans ce salon par ses permissions.');
 
@@ -439,7 +439,7 @@ async function runLockAll(interaction) {
                 `**${locked}** salon(s) verrouillé(s).\n` +
                 (skipped > 0 ? `**${skipped}** ignoré(s) (déjà verrouillés).\n` : '') +
                 (failed > 0 ? `**${failed}** échoué(s) (permissions manquantes).\n` : '') +
-                '\nUtilise `k!moderation unlockall` pour tout rouvrir.'
+                '\nUtilise `k!unlockall` pour tout rouvrir.'
             )
             .setColor('#FF0000')
             .setFooter({ text: `Par ${interaction.user.tag}` })

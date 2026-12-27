@@ -42,12 +42,12 @@ test('k!help : accueil avec le nombre de commandes par catégorie et le menu', a
 
 test('k!help <commande> : détail d\'une commande, d\'un raccourci, ou suggestion si inconnue', async () => {
     const detail = (await run('k!help moderation')).sent[0].embeds[0].toJSON().description;
-    assert.match(detail, /!moderation ban <@membre> \[raison\.\.\.\]/);
-    assert.match(detail, /Raccourci : `k!ban`/);
+    assert.match(detail, /k!ban <@membre> \[raison\.\.\.\]/);
+    assert.doesNotMatch(detail, /k!moderation/);
 
     const shortcut = (await run('k!help k!ban')).sent[0].embeds[0].toJSON().description;
-    assert.match(shortcut, /!moderation ban/);
-    assert.doesNotMatch(shortcut, /!moderation kick/);
+    assert.match(shortcut, /k!ban/);
+    assert.doesNotMatch(shortcut, /k!kick/);
 
     const unknown = (await run('k!help bann')).sent[0].content;
     assert.match(unknown, /Commande inconnue/);
@@ -61,7 +61,7 @@ test('erreur d\'arguments : message d\'erreur, syntaxe et renvoi vers !help', as
     const badArgs = await run('k!ban');
     assert.equal(badArgs.handled, true);
     assert.match(badArgs.sent[0].content, /Il manque l'argument `membre`/);
-    assert.match(badArgs.sent[0].content, /Syntaxe : `k!moderation ban <@membre> \[raison\.\.\.\]`/);
+    assert.match(badArgs.sent[0].content, /Syntaxe : `k!ban <@membre> \[raison\.\.\.\]`/);
     assert.match(badArgs.sent[0].content, /!help ban/);
     assert.deepEqual(badArgs.sent[0].allowedMentions, { parse: [], repliedUser: false });
 });

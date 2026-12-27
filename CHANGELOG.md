@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.2
+
+- Les commandes de modération s'affichent sous leur nom court partout : `k!ban`, `k!kick`, `k!mute`, `k!warn`, `k!clear`... L'ancienne forme (`k!moderation ban`) marche encore.
+
 ## 1.26.1
 
 - Les auto-rôles sont donnés à **tous les membres** : au démarrage du bot, puis toutes les 10 minutes, il rattrape ceux qui sont arrivés pendant qu'il était éteint. `k!addautorole` les donne aussi aux membres déjà là.

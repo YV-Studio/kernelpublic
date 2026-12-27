@@ -3,6 +3,7 @@
 const { ApplicationCommandOptionType: Type } = require('discord.js');
 const { PREFIX } = require('../config');
 const { isFreeString } = require('./parser');
+const { SHORTCUT_PARENT, getShortcut } = require('./lookup');
 
 // Texte d'un argument dans une ligne de syntaxe : <obligatoire> ou [facultatif].
 function formatOption(option, isGreedy) {
@@ -34,13 +35,14 @@ function formatArguments(options = []) {
     return parts.join(' ');
 }
 
-// Ligne de syntaxe complète, ex. : !moderation mute <@membre> <minutes> [raison...]
+// Ligne de syntaxe complète, ex. : !mute <@membre> <minutes> [raison...]
 function formatUsage(definition, subcommandName = null) {
     const subcommands = (definition.options || []).filter((option) => option.type === Type.Subcommand);
     if (subcommands.length === 0) return `${PREFIX}${definition.name} ${formatArguments(definition.options)}`.trim();
     if (!subcommandName) return `${PREFIX}${definition.name} <${subcommands.map((entry) => entry.name).join('|')}>`;
     const subcommand = subcommands.find((entry) => entry.name === subcommandName);
-    return `${PREFIX}${definition.name} ${subcommandName} ${formatArguments(subcommand?.options)}`.trim();
+    const name = definition.name === SHORTCUT_PARENT && getShortcut(subcommandName) || `${definition.name} ${subcommandName}`;
+    return `${PREFIX}${name} ${formatArguments(subcommand?.options)}`.trim();
 }
 
 module.exports = { formatUsage, formatArguments };
