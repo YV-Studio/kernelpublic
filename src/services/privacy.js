@@ -9,6 +9,7 @@ const { time } = require('../config');
 const { getGuildConfig, saveGuildConfig, listStoredGuildIds, rewriteWithoutBackup, deleteGuildConfig } = require('../storage/guildConfig');
 const { globalData, saveGlobalData } = require('../storage/globalData');
 const { purgeOrphanBackups } = require('../storage/depopBackups');
+const { pruneDaily } = require('./dailyStats');
 
 const RETENTION = {
     leftMemberMs: 90 * time.DAY,       // activité d'un membre parti du serveur
@@ -50,6 +51,10 @@ function exportGuild(config, userId) {
     for (const [key, label] of Object.entries(ACTIVITY_MAPS)) if (has(config[key], userId)) activity[label] = config[key][userId];
     if (Object.keys(activity).length) out.activite = activity;
     if (has(config.leftMembers, userId)) out.departDuServeur = iso(config.leftMembers[userId]);
+
+    // La personne qui t'a invité est quelqu'un d'autre : seul le fait est dans l'export.
+    const invited = Object.values(config.invites.joins).filter((id) => id === userId).length;
+    if (invited || has(config.invites.joins, userId)) out.invitations = { membresInvites: invited, arriveeParInvitationConnue: has(config.invites.joins, userId) };
 
     const add = (key, list) => { if (list.length) out[key] = list; };
     // L'identité du modérateur est celle d'une autre personne : elle n'est pas dans l'export.
@@ -101,7 +106,7 @@ function exportUserData(userId) {
         },
         nonInclus: [
             'Les messages publiés sur Discord (salons, tickets, journaux) : ils sont chez Discord et gérés par chaque serveur.',
-            'L\'identité des autres personnes (modérateurs, membres qui t\'ont mis dans une liste de leur vocal).',
+            'L\'identité des autres personnes (modérateurs, personne qui t\'a invité, membres qui t\'ont mis dans une liste de leur vocal).',
         ],
     };
 }
@@ -116,6 +121,7 @@ function eraseActivity(config, userId) {
     for (const key of Object.keys(config.birthdayNotified)) if (key.endsWith(`-${userId}`)) drop(config.birthdayNotified, key);
     drop(config.tempVoice.profiles, userId);
     drop(config.leftMembers, userId);
+    for (const [id, inviter] of Object.entries(config.invites.joins)) if (id === userId || inviter === userId) drop(config.invites.joins, id);
     if (config.routeState.lastUserId === userId) { config.routeState.lastUserId = null; changed = true; }
     return changed;
 }
@@ -239,7 +245,7 @@ function noteMemberLeft(config, userId, now = Date.now()) {
 }
 
 function pruneGuildData(config, now = Date.now()) {
-    let changed = false;
+    let changed = pruneDaily(config, now);
     for (const [userId, leftAt] of Object.entries(config.leftMembers)) {
         if (now - leftAt > RETENTION.leftMemberMs) changed = eraseActivity(config, userId) || changed;
     }

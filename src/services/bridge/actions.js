@@ -7,6 +7,7 @@ const { applyOwnerAction } = require('./ownerActions');
 const { applyVoiceAction } = require('./voiceActions');
 const { applyPrivacyAction } = require('./privacyActions');
 const { recordAudit } = require('../modLog');
+const { postAnnouncement } = require('../announcements');
 const { findSpec, applySetting } = require('../settingsSchema');
 const { renameOpenRooms, TEMPLATE_RENAME_FAILED, TEMPLATE_RENAME_PENDING } = require('../tempVoice');
 
@@ -37,6 +38,8 @@ async function applyAction(client, action) {
     const member = guild.ownerId === userId ? null : await guild.members.fetch(userId).catch(() => null);
     const allowed = guild.ownerId === userId || Boolean(member?.permissions?.has(MANAGE));
     if (!allowed) return { ok: false, message: 'Tu n\'as plus la permission « Gérer le serveur » sur ce serveur' };
+
+    if (field === 'announce') return postAnnouncement(guild, userId, member, action);
 
     const config = getGuildConfig(guild.id);
     if (CHANNEL_FIELDS.includes(field)) {

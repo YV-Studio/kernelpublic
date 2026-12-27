@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.26.0
+
+- **Suivi des invitations** : `k!invitations activer [#salon]`, `k!invitations classement`, `k!invitations desactiver`. Le bot dit qui a invité chaque nouveau membre. Il a besoin de la permission « Gérer le serveur ». En cas de doute, il écrit « invitation inconnue ».
+- **Statistiques par jour** : arrivées, départs et messages, en nombres seulement, gardés 90 jours.
+- **Annonces** : le bot publie un message écrit sur le site, une seule fois et sans prévenir personne avec une mention.
+- `k!donnees` : les invitations sont dans l'export, la suppression et le refus du suivi.
+
 ## 1.25.1
 
 - Un vocal temporaire reprend maintenant les permissions de son **salon de création** (avant : celles de la catégorie). Règle le salon de création, les vocaux suivent.

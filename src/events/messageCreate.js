@@ -16,6 +16,7 @@ const { sendLog, recordCase, markBotAction } = require('../services/modLog');
 const { antiSpam, PREFIX } = require('../config');
 const { handlePrefixCommand, splitInvocation } = require('../prefix/dispatcher');
 const { isOptedOut } = require('../services/privacy');
+const { countDaily } = require('../services/dailyStats');
 const logger = require('../utils/logger');
 
 // Supprime les messages d'une série de spam (en groupe par salon quand c'est possible).
@@ -114,6 +115,7 @@ async function onMessage(message) {
     // 3. Statistiques
     if (!isOptedOut(message.author.id)) {
         config.messageCount[message.author.id] = (config.messageCount[message.author.id] || 0) + 1;
+        countDaily(config, 'messages');
         touchGuildConfig(message.guild.id);
     }
 

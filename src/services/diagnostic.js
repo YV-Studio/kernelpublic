@@ -8,7 +8,7 @@ const NAMES = new Map(Object.entries(P).map(([name, value]) => [value, name]));
 const FR = {
     ViewChannel: 'Voir le salon', SendMessages: 'Envoyer des messages', EmbedLinks: 'Intégrer des liens', ReadMessageHistory: 'Lire l\'historique',
     ManageMessages: 'Gérer les messages', ManageChannels: 'Gérer les salons', ManageRoles: 'Gérer les rôles', MoveMembers: 'Déplacer des membres',
-    Connect: 'Se connecter', KickMembers: 'Expulser des membres', BanMembers: 'Bannir des membres', ModerateMembers: 'Exclure temporairement des membres',
+    ManageGuild: 'Gérer le serveur', Connect: 'Se connecter', KickMembers: 'Expulser des membres', BanMembers: 'Bannir des membres', ModerateMembers: 'Exclure temporairement des membres',
     SetVoiceChannelStatus: 'Définir le statut du salon vocal', AttachFiles: 'Joindre des fichiers', AddReactions: 'Ajouter des réactions',
 };
 const label = (bit) => FR[NAMES.get(bit)] || NAMES.get(bit) || String(bit);
@@ -50,6 +50,11 @@ function runDiagnostic(guild) {
         return lacking.length ? [`Il manque (serveur) : ${lacking.join(', ')}`] : [];
     });
     add('Salon des logs', Boolean(config.logChannelId), () => [chanPerms(config.logChannelId, send, 'Logs')]);
+
+    add('Suivi des invitations', config.invites.enabled, () => [
+        !me.permissions.has(P.ManageGuild) ? 'Il manque « Gérer le serveur » (lecture des invitations)' : null,
+        config.invites.channelId ? chanPerms(config.invites.channelId, [P.ViewChannel, P.SendMessages], 'Salon des arrivées') : null,
+    ]);
 
     const tv = config.tempVoice;
     add('Vocaux temporaires', Boolean(tv.lobbyId), () => {

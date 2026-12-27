@@ -121,6 +121,12 @@ Avec Kernel 1.19.1 ou plus récent et Kerneldash 1.1.0, ouvre **Mes vocaux** apr
 
 `k!verification config @Rôle [mode:question] [age:7] [expulsion:24]`, puis `k!verification panneau`. Mode question : `k!verification question "Ta question" réponse` (à écrire dans un salon réservé au staff). Règle les salons : @everyone ne voit que le salon de vérification, le rôle donné voit le reste. L'expulsion des non vérifiés ne vise que les membres arrivés après l'activation.
 
+## Invitations, statistiques et annonces (1.26)
+
+- `k!invitations activer [#salon]` (administrateur) : le bot dit qui a invité chaque nouveau membre. `k!invitations classement` : ouvert à tous, compte seulement les membres encore présents. Le bot a besoin de « Gérer le serveur ».
+- Site, vue d'ensemble : arrivées, départs et messages par jour. Ce sont des totaux, sans aucun membre.
+- Site, onglet **Annonces** : écris un message, regarde l'aperçu, publie. Il faut avoir le droit d'écrire dans le salon choisi.
+
 ## Diagnostic, starboard, journal et anti-abus (1.21)
 
 - `k!diagnostic` : permissions manquantes du bot, fonction par fonction.

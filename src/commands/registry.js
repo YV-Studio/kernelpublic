@@ -660,6 +660,17 @@ const commandDefinitions = [
         ],
     },
     {
+        name: 'invitations', description: 'Savoir qui a invité les nouveaux membres',
+        options: [
+            { name: 'classement', description: 'Classement des membres qui ont le plus invité', type: Option.Subcommand },
+            {
+                name: 'activer', description: 'Activer le suivi des invitations', type: Option.Subcommand,
+                options: [{ name: 'salon', description: 'Salon où annoncer chaque arrivée (facultatif)', type: Option.Channel, channelTypes: [ChannelType.GuildText] }],
+            },
+            { name: 'desactiver', description: 'Désactiver le suivi des invitations', type: Option.Subcommand },
+        ],
+    },
+    {
         name: 'journal', description: 'Journal avancé : messages modifiés ou supprimés, vocal, rôles',
         options: [
             { name: 'voir', description: 'Voir les réglages du journal', type: Option.Subcommand },

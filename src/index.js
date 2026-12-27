@@ -42,6 +42,7 @@ require('./events/auditTrail');
 require('./events/voiceStateUpdate');
 require('./events/reactionEvents');
 require('./events/journalEvents');
+require('./events/inviteEvents');
 require('./events/guildCreate');
 
 function saveEverything() {

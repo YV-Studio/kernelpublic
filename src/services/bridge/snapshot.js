@@ -5,6 +5,7 @@ const { PREFIX } = require('../../config');
 const { getGuildConfig } = require('../../storage/guildConfig');
 const { publicSchema, currentValues } = require('../settingsSchema');
 const { runDiagnostic } = require('../diagnostic');
+const { dailySeries } = require('../dailyStats');
 const { ChannelType, Collection } = require('discord.js');
 
 // Réglages que le tableau de bord a le droit de modifier (liste fermée, vérifiée des deux côtés).
@@ -53,6 +54,7 @@ function buildGuildSnapshot(guild, extraManagers = []) {
                 messages: Object.values(config.messageCount).reduce((a, b) => a + b, 0),
             },
             top,
+            daily: dailySeries(config),
             kinds,
             logs: config.modLogs.slice(0, 25).map((log) => ({ case: log.case || null, type: log.type, user: nameOf(guild, log.userId), moderator: nameOf(guild, log.moderatorId), reason: String(log.reason || '').slice(0, 200), at: log.timestamp })),
             settings: Object.fromEntries([...CHANNEL_FIELDS, ...BOOLEAN_FIELDS].map((field) => [field, config[field]])),

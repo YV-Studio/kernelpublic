@@ -30,6 +30,7 @@ const { updateMemberCount, updateVoiceCount } = require('../services/counters');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const { limits } = require('../config');
 const { runRetention } = require('../services/privacy');
+const { startInvites } = require('../services/invites');
 
 // Purge des données qui ne servent plus (confessions anciennes, avertissements de salons supprimés...).
 async function runMaintenance() {
@@ -77,6 +78,7 @@ client.once(Events.ClientReady, async () => {
     for (const guild of client.guilds.cache.values()) {
         updateMemberCount(guild);
         updateVoiceCount(guild);
+        startInvites(guild);
     }
 
     startJob({ name: 'presence', intervalMs: jobs.presence, run: updatePresence, initialDelayMs: jobs.presence });

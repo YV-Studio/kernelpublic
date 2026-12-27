@@ -39,6 +39,11 @@ function defaultGuildConfig() {
         birthdayNotified: {},
         leftMembers: {}, // userId -> date de départ : son activité est supprimée 90 jours plus tard (services/privacy.js)
 
+        dailyStats: {}, // 'AAAA-MM-JJ' -> { joins, leaves, messages } : totaux, 90 jours (services/dailyStats.js)
+
+        // Suivi des invitations : k!invitations. joins : membre présent -> personne qui l'a invité
+        invites: { enabled: false, channelId: null, joins: {} },
+
         // Modération
         prefix: null, // préfixe des commandes (null = préfixe par défaut)
         // Règlement du serveur (k!reglement) : texte modifiable, bouton "Accepter", rôle donné à l'acceptation

@@ -102,6 +102,7 @@ const META = {
     setlevelrole: { category: 'roles', access: admin, pro: true },
     levels: { category: 'roles', access: admin, private: true },
     leaderboard: { category: 'roles', pro: true },
+    invitations: { category: 'community', subs: { classement: {}, activer: { access: admin }, desactiver: { access: admin } } },
     diagnostic: { category: 'setup', access: admin },
     starboard: { category: 'community', access: admin, pro: true, subs: { voir: { access: admin, pro: true, private: true } } },
     journal: { category: 'setup', access: admin, pro: true, subs: { voir: { access: admin, pro: true, private: true } } },

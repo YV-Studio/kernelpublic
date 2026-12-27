@@ -11,6 +11,8 @@ const { buildWelcomeEmbed, buildGoodbyeEmbed } = require('../services/greetings'
 const { updateMemberCount } = require('../services/counters');
 const { sendLog } = require('../services/modLog');
 const { rejectYoungDuringRaid } = require('../services/verification');
+const { countDaily } = require('../services/dailyStats');
+const { trackJoin, trackLeave } = require('../services/invites');
 const logger = require('../utils/logger');
 
 async function sendGreeting(guild, channelId, embed) {
@@ -22,10 +24,12 @@ async function onMemberAdd(member) {
     const { guild } = member;
     const config = getGuildConfig(guild.id);
 
-    if (config.leftMembers[member.id]) {
+    if (!member.user.bot) {
         delete config.leftMembers[member.id]; // revenu avant la suppression de ses données
+        countDaily(config, 'joins');
         saveGuildConfig(guild.id);
     }
+    trackJoin(member); // en arrière-plan : la file ne doit pas retarder l'anti-raid
 
     if (config.isPro && registerJoin(guild.id, config)) {
         const locked = await triggerLock(guild, config);
@@ -56,6 +60,8 @@ async function onMemberRemove(member) {
     const config = getGuildConfig(guild.id);
     if (!member.user.bot) {
         noteMemberLeft(config, member.id);
+        countDaily(config, 'leaves');
+        trackLeave(config, member.id);
         saveGuildConfig(guild.id);
     }
 

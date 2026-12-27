@@ -4,9 +4,10 @@
 // Le bot envoie cette description (le "schéma") au site : le site dessine les champs et vérifie la forme des valeurs,
 // mais c'est toujours le bot qui revérifie tout avant d'écrire (droits, salon ou rôle existants, limites, Pro).
 
-const { ChannelType } = require('discord.js');
+const { ChannelType, PermissionFlagsBits } = require('discord.js');
 const { unsafeText } = require('./contentFilter');
 const { canConfigure } = require('./tempVoice');
+const { refreshInvites } = require('./invites');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 
 const SNOWFLAKE = /^\d{17,20}$/;
@@ -47,6 +48,13 @@ const SECTIONS = [
     {
         id: 'niveaux', title: 'Niveaux (suite)', pro: true,
         fields: [{ key: 'levelVoiceXp', type: 'bool', label: 'XP en vocal' }],
+    },
+    {
+        id: 'invitations', title: 'Suivi des invitations', help: 'Le bot note qui a invité chaque nouveau membre. Classement : k!invitations classement. Kernel a besoin de « Gérer le serveur » pour lire les invitations.',
+        fields: [
+            { key: 'invites.enabled', type: 'bool', label: 'Suivi activé' },
+            { key: 'invites.channelId', type: 'text-channel', label: 'Salon où annoncer les arrivées (facultatif)' },
+        ],
     },
     {
         id: 'starboard', title: 'Starboard', pro: true, help: 'Un message qui reçoit assez d\'étoiles est repris dans le salon choisi.',
@@ -172,6 +180,8 @@ function crossCheck(spec, value, guild, config) {
             if (v.mode === 'question' && !(v.question && v.answer)) return 'Mode question : définis la question et la réponse avec k!verification question.';
             return null;
         }
+        case 'invites.enabled':
+            return value && !guild.members.me?.permissions.has(PermissionFlagsBits.ManageGuild) ? 'Donne d\'abord à Kernel la permission « Gérer le serveur » : elle sert à lire les invitations.' : null;
         case 'verification.mode':
             return null;
         case 'tempVoice.lobbyId': case 'tempVoice.categoryId': {
@@ -205,6 +215,7 @@ function applySetting(guild, key, raw) {
 
     writePath(config, key, checked.value);
     if (key === 'verification.enabled' && checked.value) config.verification.enabledAt = Date.now();
+    if (key === 'invites.enabled') refreshInvites(guild);
     saveGuildConfig(guild.id);
 
     const shown = spec.type === 'bool' ? (checked.value ? 'activé' : 'désactivé')
