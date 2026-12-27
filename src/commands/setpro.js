@@ -8,7 +8,7 @@ const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 
 const PRO_FEATURES = [
     'Alertes Twitch (`k!twitch`) et YouTube (`k!youtube-set`)',
-    'Interserveur (`k!interserveur generer` et `gerer`)',
+    'Interserveur (`k!generer` et `k!gerer`)',
     'Compteurs automatiques (`k!setgoalcounter`, `k!setvoicecounter`)',
     'Anti-raid, auto-modération avancée, journal des sanctions (`k!setantiraid`, `k!keyword`, `k!modlogs`)',
     'Messages de bienvenue et d\'au revoir, niveaux (`k!setwelcome`, `k!setgoodbye`, `k!setlevelrole`, `k!rank`)',

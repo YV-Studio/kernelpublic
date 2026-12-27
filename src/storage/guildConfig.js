@@ -185,7 +185,7 @@ function defaultGuildConfig() {
             minAccountDays: 0,    // 0 = pas d'âge minimum du compte
             kickAfterHours: 0,    // 0 = jamais ; sinon expulsion des membres non vérifiés arrivés APRÈS l'activation
             enabledAt: 0,
-            install: null,        // { everyoneHadView, channelId, at } une fois « k!verification installer » fait
+            install: null,        // { everyoneHadView, channelId, at } une fois « k!installer » fait
         },
     };
 }

@@ -41,7 +41,7 @@ module.exports = {
             const ended = await endGiveaway(guild, messageId);
             return replyEphemeral(interaction, ended
                 ? 'Giveaway terminé.'
-                : 'Aucun giveaway actif avec cet ID. Vérifie l\'ID du message avec `k!giveaway list`.');
+                : 'Aucun giveaway actif avec cet ID. Vérifie l\'ID du message avec `k!list`.');
         }
 
         if (sub === 'reroll') {

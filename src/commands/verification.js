@@ -37,14 +37,14 @@ module.exports = {
             if (kick !== null && kick !== undefined) v.kickAfterHours = kick;
             if (v.mode === 'question' && !(v.question && v.answer)) {
                 saveGuildConfig(interaction.guild.id);
-                return replyEphemeral(interaction, 'Mode question choisi, mais la question n\'est pas réglée : `k!verification question "Ta question" réponse`. La vérification n\'est pas encore active.');
+                return replyEphemeral(interaction, 'Mode question choisi, mais la question n\'est pas réglée : `k!question "Ta question" réponse`. La vérification n\'est pas encore active.');
             }
             v.enabled = true;
             if (mustReEnable) v.enabledAt = Date.now(); // les expulsions ne visent que les membres arrivés après ce moment
             saveGuildConfig(interaction.guild.id);
             await auditAction(interaction, `Vérification activée (rôle ${role.name}, mode ${v.mode}, âge ${v.minAccountDays} j, expulsion ${v.kickAfterHours} h)`);
             return replyEphemeral(interaction, 'Vérification **activée**. Publie le bouton avec `k!verification panneau`.'
-                + (v.install ? '' : '\nPour que **sans le rôle, il n\'y ait aucun accès** : `k!verification membres` (donne le rôle à ceux déjà là) puis `k!verification installer`.') + (v.kickAfterHours ? `\nLes membres qui arrivent à partir de maintenant et ne se vérifient pas en ${v.kickAfterHours} h seront expulsés.` : ''));
+                + (v.install ? '' : '\nPour que **sans le rôle, il n\'y ait aucun accès** : `k!membres` (donne le rôle à ceux déjà là) puis `k!installer`.') + (v.kickAfterHours ? `\nLes membres qui arrivent à partir de maintenant et ne se vérifient pas en ${v.kickAfterHours} h seront expulsés.` : ''));
         }
 
         if (sub === 'question') {
@@ -69,7 +69,7 @@ module.exports = {
             saveGuildConfig(interaction.guild.id);
             await auditAction(interaction, 'Vérification désactivée');
             return replyEphemeral(interaction, 'Vérification **désactivée** : plus aucune expulsion automatique. Le bouton déjà publié ne fait plus rien.'
-                + (v.install ? '\n**Attention : l\'installation est toujours en place** : les nouveaux membres n\'auront accès à aucun salon. Fais `k!verification desinstaller` pour rouvrir le serveur.' : ''));
+                + (v.install ? '\n**Attention : l\'installation est toujours en place** : les nouveaux membres n\'auront accès à aucun salon. Fais `k!desinstaller` pour rouvrir le serveur.' : ''));
         }
 
         if (sub === 'installer' || sub === 'membres') {
@@ -108,7 +108,7 @@ module.exports = {
                 `**Question :** ${v.question || 'aucune'} ${v.answer ? '(réponse enregistrée)' : ''}`,
                 `**Âge minimum du compte :** ${v.minAccountDays ? `${v.minAccountDays} jour(s)` : 'aucun'}`,
                 `**Expulsion des non vérifiés :** ${v.kickAfterHours ? `après ${v.kickAfterHours} h` : 'jamais'}`,
-                `**Sans le rôle, aucun accès :** ${v.install ? `installé (salon <#${v.install.channelId}>)` : 'pas installé (`k!verification installer`)'}`,
+                `**Sans le rôle, aucun accès :** ${v.install ? `installé (salon <#${v.install.channelId}>)` : 'pas installé (`k!installer`)'}`,
             ].join('\n'))],
             flags: EPHEMERAL,
             allowedMentions: { parse: [] },

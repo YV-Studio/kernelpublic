@@ -2,13 +2,13 @@
 
 // « Sans le rôle, aucun accès » : met le serveur en ordre pour la vérification.
 //
-// Ce que fait l'installation (4 changements, tous annulables avec `k!verification desinstaller`) :
+// Ce que fait l'installation (4 changements, tous annulables avec `k!desinstaller`) :
 //   1. le rôle de vérification reçoit la permission « Voir les salons » ;
 //   2. le bot reçoit ce rôle (pour continuer à tout voir) ;
 //   3. dans le salon de vérification : @everyone peut lire sans écrire, le bot garde ses droits, le rôle vérifié ne le voit plus ;
 //   4. @everyone perd « Voir les salons » : tous les salons deviennent invisibles sans le rôle.
 // Les salons qui accordent EXPLICITEMENT la vue à @everyone restent visibles de tous (à toi de vérifier ceux-là).
-// Les membres déjà présents n'ont PAS le rôle : `k!verification membres` le leur donne.
+// Les membres déjà présents n'ont PAS le rôle : `k!membres` le leur donne.
 
 const { EmbedBuilder, PermissionFlagsBits: P, PermissionsBitField } = require('discord.js');
 const { COLORS } = require('../utils/embeds');
@@ -62,9 +62,9 @@ function installSummary(guild, config, channel) {
         '3. **@everyone perd « Voir les salons » : sans le rôle, plus aucun salon n\'est visible.**',
         '',
         lacking
-            ? `**${lacking} membre(s) n'ont pas encore le rôle et perdraient l'accès.** Donne-le-leur d'abord avec \`k!verification membres\` (conseillé).`
+            ? `**${lacking} membre(s) n'ont pas encore le rôle et perdraient l'accès.** Donne-le-leur d'abord avec \`k!membres\` (conseillé).`
             : 'Tous les membres actuels ont déjà le rôle.',
-        'Annulable à tout moment : `k!verification desinstaller`.',
+        'Annulable à tout moment : `k!desinstaller`.',
     ].join('\n');
 }
 

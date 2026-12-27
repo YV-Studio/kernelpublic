@@ -60,7 +60,7 @@ async function saveEditor(interaction) {
     const updated = await refreshPublishedRules(interaction.guild, rules);
     return replyEphemeral(interaction, updated
         ? `Règlement mis à jour. Le message publié dans <#${rules.channelId}> a été modifié.`
-        : 'Règlement mis à jour. Publie-le avec `k!reglement publier` (ou republie-le si tu l\'avais supprimé).');
+        : 'Règlement mis à jour. Publie-le avec `k!publier` (ou republie-le si tu l\'avais supprimé).');
 }
 
 async function handle(interaction) {

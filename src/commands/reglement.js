@@ -22,7 +22,7 @@ const handlers = {
         saveGuildConfig(guild.id);
 
         const noRole = rules.roleId ? '' : ' Aucun rôle n\'est donné à l\'acceptation : choisis-en un avec `k!reglement role @rôle`.';
-        return replyEphemeral(interaction, `Règlement publié dans ${channel}.${noRole} Pour changer le texte : \`k!reglement editer\`.`);
+        return replyEphemeral(interaction, `Règlement publié dans ${channel}.${noRole} Pour changer le texte : \`k!editer\`.`);
     },
 
     // Panneau avec un bouton qui ouvre le formulaire de modification (un formulaire ne peut s'ouvrir que depuis un bouton).

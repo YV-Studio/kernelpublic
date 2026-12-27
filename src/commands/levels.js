@@ -10,7 +10,7 @@ const { levels } = require('../config');
 
 // k!levels : activer ou désactiver les niveaux et leurs annonces.
 //   k!levels voir | activer | desactiver | messages <oui|non> | vocal <oui|non>
-//   k!levels multiplicateur <role> [valeur] | sansxp_salon <salon> | sansxp_role <role>
+//   k!multiplicateur <role> [valeur], k!sansxp_salon <salon>, k!sansxp_role <role>
 // "desactiver" : plus d'XP, plus d'annonces, plus de récompenses de rôle (les XP déjà gagnés sont gardés).
 // "messages non" : les niveaux continuent (XP, rôles) mais le bot n'annonce plus les montées de niveau.
 module.exports = {

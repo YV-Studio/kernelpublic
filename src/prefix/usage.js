@@ -3,7 +3,7 @@
 const { ApplicationCommandOptionType: Type } = require('discord.js');
 const { PREFIX } = require('../config');
 const { isFreeString } = require('./parser');
-const { SHORTCUT_PARENT, getShortcut } = require('./lookup');
+const { shortcuts } = require('./lookup');
 
 // Texte d'un argument dans une ligne de syntaxe : <obligatoire> ou [facultatif].
 function formatOption(option, isGreedy) {
@@ -41,7 +41,7 @@ function formatUsage(definition, subcommandName = null) {
     if (subcommands.length === 0) return `${PREFIX}${definition.name} ${formatArguments(definition.options)}`.trim();
     if (!subcommandName) return `${PREFIX}${definition.name} <${subcommands.map((entry) => entry.name).join('|')}>`;
     const subcommand = subcommands.find((entry) => entry.name === subcommandName);
-    const name = definition.name === SHORTCUT_PARENT && getShortcut(subcommandName) || `${definition.name} ${subcommandName}`;
+    const name = shortcuts.has(subcommandName) ? subcommandName : `${definition.name} ${subcommandName}`;
     return `${PREFIX}${name} ${formatArguments(subcommand?.options)}`.trim();
 }
 

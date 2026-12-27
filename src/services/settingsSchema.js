@@ -35,7 +35,7 @@ const SECTIONS = [
     },
     {
         id: 'verification', title: 'Vérification des nouveaux membres', pro: true,
-        help: 'Le rôle de vérification doit être sous le rôle du bot. Mode captcha : un code en image à recopier. Mode question : la réponse se définit avec k!verification question. « Sans le rôle, aucun accès » : k!verification installer. Publie le bouton avec k!verification panneau.',
+        help: 'Le rôle de vérification doit être sous le rôle du bot. Mode captcha : un code en image à recopier. Mode question : la réponse se définit avec k!question. « Sans le rôle, aucun accès » : k!installer. Publie le bouton avec k!verification panneau.',
         fields: [
             { key: 'verification.enabled', type: 'bool', label: 'Vérification activée' },
             { key: 'verification.roleId', type: 'role', label: 'Rôle donné une fois vérifié' },
@@ -50,7 +50,7 @@ const SECTIONS = [
         fields: [{ key: 'levelVoiceXp', type: 'bool', label: 'XP en vocal' }],
     },
     {
-        id: 'invitations', title: 'Suivi des invitations', help: 'Le bot note qui a invité chaque nouveau membre. Classement : k!invitations classement. Kernel a besoin de « Gérer le serveur » pour lire les invitations.',
+        id: 'invitations', title: 'Suivi des invitations', help: 'Le bot note qui a invité chaque nouveau membre. Classement : k!classement. Kernel a besoin de « Gérer le serveur » pour lire les invitations.',
         fields: [
             { key: 'invites.enabled', type: 'bool', label: 'Suivi activé' },
             { key: 'invites.channelId', type: 'text-channel', label: 'Salon où annoncer les arrivées (facultatif)' },
@@ -177,7 +177,7 @@ function crossCheck(spec, value, guild, config) {
             if (!value) return null;
             const v = config.verification;
             if (!v.roleId || !guild.roles.cache.has(v.roleId)) return 'Choisis d\'abord le rôle donné une fois vérifié.';
-            if (v.mode === 'question' && !(v.question && v.answer)) return 'Mode question : définis la question et la réponse avec k!verification question.';
+            if (v.mode === 'question' && !(v.question && v.answer)) return 'Mode question : définis la question et la réponse avec k!question.';
             return null;
         }
         case 'invites.enabled':

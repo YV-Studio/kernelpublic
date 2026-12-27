@@ -15,7 +15,7 @@ function closeSession(guildId, userId) {
     const joinedAt = joinTimes.get(key);
     if (!joinedAt) return;
     joinTimes.delete(key);
-    if (isOptedOut(userId)) return; // suivi refusé (k!donnees refuser)
+    if (isOptedOut(userId)) return; // suivi refusé (k!refuser)
 
     const config = getGuildConfig(guildId);
     const seconds = Math.floor((Date.now() - joinedAt) / 1000);

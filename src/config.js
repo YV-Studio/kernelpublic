@@ -12,7 +12,7 @@ const DAY = 24 * HOUR;
 
 module.exports = {
     BOT_NAME: 'Kernel',
-    BOT_VERSION: '1.26.2',
+    BOT_VERSION: '1.26.3',
     // Doit venir uniquement du .env : aucun identifiant personnel codé en dur dans le code source.
     OWNER_ID: process.env.BOT_OWNER_ID || null,
     TIMEZONE: process.env.BOT_TIMEZONE || 'Europe/Paris',

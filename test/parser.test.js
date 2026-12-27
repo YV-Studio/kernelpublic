@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('./helpers');
 const { parseInvocation, tokenize, UsageError } = require('../src/prefix/parser');
-const { definitions, lookupCommand } = require('../src/prefix/lookup');
+const { definitions, shortcuts, lookupCommand } = require('../src/prefix/lookup');
 const { formatUsage } = require('../src/prefix/usage');
 const { USER_ID, ROLE_ID, CHANNEL_ID } = require('./helpers');
 
@@ -112,4 +112,14 @@ test('erreur : la sous-commande fautive est mémorisée pour afficher la bonne s
 
 test('longueur maximale : une option trop longue est refusée', () => {
     assert.throws(() => parse('rappel', `5 ${'x'.repeat(600)}`), /trop long/);
+});
+
+test('noms courts : toute sous-commande au nom unique s\'écrit seule, les noms partagés non', () => {
+    assert.equal(shortcuts.size, 54);
+    for (const [name, definition] of shortcuts) assert.deepEqual(lookupCommand(name), { definition, subcommand: name, shortcut: true });
+    assert.equal(lookupCommand('fermer').definition.name, 'ticket');
+    for (const shared of ['voir', 'activer', 'ajouter']) assert.equal(lookupCommand(shared), null);
+    assert.equal(lookupCommand('vocal').shortcut, false);
+    assert.equal(formatUsage(definitions.get('ticket'), 'fermer').split(' ')[0], 'k!fermer');
+    assert.match(formatUsage(definitions.get('ticket'), 'ajouter'), /^k!ticket ajouter/);
 });

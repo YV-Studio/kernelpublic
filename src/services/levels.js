@@ -27,7 +27,7 @@ function xpMultiplier(config, member) {
 
 // Le membre ou le salon est-il exclu de l'XP ? Pour un salon : le salon, sa catégorie, et pour un fil le salon parent.
 function isExcludedFromXp(config, member, channel) {
-    if (isOptedOut(member.id)) return true; // suivi refusé (k!donnees refuser)
+    if (isOptedOut(member.id)) return true; // suivi refusé (k!refuser)
     if ((config.levelNoXpRoles || []).some((roleId) => member.roles?.cache?.has(roleId))) return true;
     if (!channel) return false;
     const ids = [channel.id, channel.parentId, channel.parent?.parentId].filter(Boolean);

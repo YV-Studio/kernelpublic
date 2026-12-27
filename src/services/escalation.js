@@ -8,7 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const ACTIONS = ['mute', 'kick', 'ban'];
 const ACTION_LABELS = { mute: 'timeout', kick: 'expulsion', ban: 'bannissement' };
 
-// Avertissements encore valables : si le serveur a réglé une expiration (k!escalade expiration), les vieux ne comptent plus.
+// Avertissements encore valables : si le serveur a réglé une expiration (k!expiration), les vieux ne comptent plus.
 function activeWarnings(config, userId, now = Date.now()) {
     const list = config.warnings[userId] || [];
     if (!config.warnExpireDays) return list;

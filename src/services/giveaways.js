@@ -116,7 +116,7 @@ async function endGiveaway(guild, messageId) {
         const mentions = entry.winners.map((id) => `<@${id}>`).join(', ');
         await channel.send(
             `Félicitations ${mentions} ! Vous remportez **${entry.prize}**.\n` +
-            localizeText(`Utilise \`k!giveaway reroll\` avec l'ID \`${messageId}\` pour tirer un nouveau gagnant.`, getPrefix(guild.id))
+            localizeText(`Utilise \`k!reroll\` avec l'ID \`${messageId}\` pour tirer un nouveau gagnant.`, getPrefix(guild.id))
         ).catch(() => {});
     }
     return true;

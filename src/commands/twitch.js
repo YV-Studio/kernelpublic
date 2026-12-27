@@ -51,7 +51,7 @@ module.exports = {
         }
 
         if (sub === 'statut') {
-            if (!config.twitchAlertChannelId) return replyEphemeral(interaction, 'Aucune alerte Twitch configurée. Utilise `k!twitch dashboard` ou `k!twitch configurer`.');
+            if (!config.twitchAlertChannelId) return replyEphemeral(interaction, 'Aucune alerte Twitch configurée. Utilise `k!twitch dashboard` ou `k!configurer`.');
             const channel = interaction.guild.channels.cache.get(config.twitchAlertChannelId);
             return interaction.reply({
                 embeds: [new EmbedBuilder()

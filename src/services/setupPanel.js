@@ -105,7 +105,7 @@ function buildPanelEmbed(guild) {
             : line('À faire', 'Salon de logs de modération', `non défini. Choisis-le dans le second menu ou avec \`${PREFIX}setlog #salon\`.`),
     ];
     const recommended = [
-        line(state.rulesPublished ? 'OK' : 'Conseillé', 'Règlement', state.rulesPublished ? 'publié.' : `\`${PREFIX}reglement editer\` puis \`${PREFIX}reglement publier\` (bouton « Accepter » avec rôle).`),
+        line(state.rulesPublished ? 'OK' : 'Conseillé', 'Règlement', state.rulesPublished ? 'publié.' : `\`${PREFIX}editer\` puis \`${PREFIX}publier\` (bouton « Accepter » avec rôle).`),
         line(state.autoRoles > 0 ? 'OK' : 'Conseillé', 'Rôles automatiques', state.autoRoles > 0 ? `${state.autoRoles} rôle(s) donné(s) à tous les membres.` : `\`${PREFIX}addautorole @rôle\` pour tous les membres.`),
         line(state.canReadAudit ? 'OK' : 'Conseillé', 'Journal d\'audit', state.canReadAudit ? 'je vois qui a banni, expulsé ou mis en timeout dans Discord : ces actions entrent dans l\'historique des cas.' : 'donne-moi la permission « Voir les logs du serveur » pour savoir QUI a banni ou expulsé à la main (sinon l\'auteur reste inconnu).'),
         line(state.config.antiSpam ? 'OK' : 'Conseillé', 'Anti-spam', state.config.antiSpam ? 'activé.' : `\`${PREFIX}antispam activer\`.`),
@@ -196,7 +196,7 @@ function quickStartEmbeds() {
         '`' + PREFIX + 'setlog #salon` : sanctions, avertissements et actions de l\'auto-modération y sont enregistrés. Historique : `' + PREFIX + 'sanctions @membre`, `' + PREFIX + 'modlogs` (Pro).',
         '',
         '**Étape 4 : règlement**',
-        '`' + PREFIX + 'reglement editer` (texte modifiable), `' + PREFIX + 'reglement role @rôle` (rôle donné à l\'acceptation), `' + PREFIX + 'reglement publier #salon`.',
+        '`' + PREFIX + 'editer` (texte modifiable), `' + PREFIX + 'reglement role @rôle` (rôle donné à l\'acceptation), `' + PREFIX + 'publier #salon`.',
     ].join('\n');
 
     const next = [

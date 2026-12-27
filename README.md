@@ -21,15 +21,15 @@ Toutes les commandes s'écrivent dans un salon avec le préfixe `k!` (le bot n'u
 ```
 !ban @membre insultes répétées
 !rappel 30 sortir le pain du four
-!giveaway start 2h #annonces Carte cadeau gagnants:2
+!start 2h #annonces Carte cadeau gagnants:2
 !sondage creer "Quelle pizza ?" Margherita, Reine, 4 fromages duree:60
 ```
 
 - Les arguments se lisent dans l'ordre indiqué par `k!help`. Le **dernier texte** d'une commande prend tout le reste du message, sauts de ligne compris.
 - Un texte placé avant la fin (titre, question) s'entoure de guillemets s'il contient des espaces.
 - Une option peut s'écrire `nom:valeur` à n'importe quelle place ; certaines options facultatives ne s'écrivent que comme cela (`duree:60`, `gagnants:2`).
-- Les mentions (`@membre`, `@role`, `#salon`) et les identifiants sont acceptés. Une pièce jointe au message remplace les options de fichier (`k!config importer`, image de `k!partenariat`).
-- La modération s'écrit sans mot en plus : `k!ban`, `k!kick`, `k!mute`, `k!warn`, `k!clear`... L'ancienne forme (`k!moderation ban`) marche encore.
+- Les mentions (`@membre`, `@role`, `#salon`) et les identifiants sont acceptés. Une pièce jointe au message remplace les options de fichier (`k!importer`, image de `k!partenariat`).
+- Une sous-commande s'écrit seule quand son nom est unique : `k!ban`, `k!warn`, `k!fermer`, `k!publier`, `k!reroll`... Les noms partagés (`voir`, `activer`, `ajouter`...) gardent le mot du groupe : `k!ticket ajouter`. La forme longue marche toujours.
 - Une réponse qui était privée avec les commandes slash (liste des mots interdits, historique d'un membre, export de configuration, `k!viewserv`) est envoyée en **message privé**. Les panneaux de configuration (`k!youtube-set`, `k!reactionrole`, `k!twitch dashboard`) et le panneau de `k!confession` se suppriment seuls après quelques minutes.
 
 ## Installation
@@ -71,7 +71,7 @@ C'est le bot qui appelle le site, en `https://` seulement. Chaque requête est s
 - **Liens** : bloqués sauf salons/rôles de `k!linkwhitelist` ; `discord.gg`, `www.` et noms de domaine compris.
 - **Anti-spam** : `k!antispam activer`. Un avertissement par série, récidive = timeout 5 puis 30 min.
 - **Cas** : chaque sanction a un numéro. `k!cas <numéro>`, `k!sanctions @membre`.
-- **Sanctions graduées** : `k!escalade ajouter 3 mute 60`, `k!escalade ajouter 5 kick`, `k!escalade expiration 30`.
+- **Sanctions graduées** : `k!escalade ajouter 3 mute 60`, `k!escalade ajouter 5 kick`, `k!expiration 30`.
 - **Audit** : `k!audit` (changements de configuration). Les ban/kick/timeout faits dans Discord entrent dans l'historique ; donne au bot la permission « Voir les logs du serveur » pour connaître leur auteur.
 
 ## Autres points à connaître
@@ -87,13 +87,13 @@ Seulement la personne dont l'identifiant est `BOT_OWNER_ID`. Elle voit la liste 
 
 ## Niveaux
 
-Avantage Pro : XP en discutant, récompenses de rôle (`k!setlevelrole`), annonces de montée de niveau. `k!levels desactiver` coupe tout (les XP déjà gagnés sont gardés), `k!levels messages non` coupe seulement les annonces. Les deux sont aussi dans l'onglet Paramètres du tableau de bord.
+Avantage Pro : XP en discutant, récompenses de rôle (`k!setlevelrole`), annonces de montée de niveau. `k!levels desactiver` coupe tout (les XP déjà gagnés sont gardés), `k!messages non` coupe seulement les annonces. Les deux sont aussi dans l'onglet Paramètres du tableau de bord.
 
-Depuis la 1.18 : `k!leaderboard` (classement), XP en vocal (`k!levels vocal oui`), multiplicateur par rôle (`k!levels multiplicateur`), salons et rôles sans XP (`k!levels sansxp_salon`, `k!levels sansxp_role`).
+Depuis la 1.18 : `k!leaderboard` (classement), XP en vocal (`k!levels vocal oui`), multiplicateur par rôle (`k!multiplicateur`), salons et rôles sans XP (`k!sansxp_salon`, `k!sansxp_role`).
 
 ## Tickets (Pro)
 
-`k!ticket config role:@Staff` (obligatoire), puis `k!ticket panneau` : un bouton « Ouvrir un ticket » crée un salon privé. `k!ticket config journal:#salon` envoie une transcription à la fermeture. Fermeture par bouton (avec confirmation) ou `k!ticket fermer` ; le staff peut faire `k!ticket ajouter` / `k!ticket retirer`.
+`k!ticket config role:@Staff` (obligatoire), puis `k!ticket panneau` : un bouton « Ouvrir un ticket » crée un salon privé. `k!ticket config journal:#salon` envoie une transcription à la fermeture. Fermeture par bouton (avec confirmation) ou `k!fermer` ; le staff peut faire `k!ticket ajouter` / `k!ticket retirer`.
 
 ## Vocaux temporaires
 
@@ -119,11 +119,11 @@ Avec Kernel 1.19.1 ou plus récent et Kerneldash 1.1.0, ouvre **Mes vocaux** apr
 
 ## Vérification des nouveaux membres (Pro)
 
-`k!verification config @Rôle [mode:question] [age:7] [expulsion:24]`, puis `k!verification panneau`. Mode question : `k!verification question "Ta question" réponse` (à écrire dans un salon réservé au staff). Règle les salons : @everyone ne voit que le salon de vérification, le rôle donné voit le reste. L'expulsion des non vérifiés ne vise que les membres arrivés après l'activation.
+`k!verification config @Rôle [mode:question] [age:7] [expulsion:24]`, puis `k!verification panneau`. Mode question : `k!question "Ta question" réponse` (à écrire dans un salon réservé au staff). Règle les salons : @everyone ne voit que le salon de vérification, le rôle donné voit le reste. L'expulsion des non vérifiés ne vise que les membres arrivés après l'activation.
 
 ## Invitations, statistiques et annonces (1.26)
 
-- `k!invitations activer [#salon]` (administrateur) : le bot dit qui a invité chaque nouveau membre. `k!invitations classement` : ouvert à tous, compte seulement les membres encore présents. Le bot a besoin de « Gérer le serveur ».
+- `k!invitations activer [#salon]` (administrateur) : le bot dit qui a invité chaque nouveau membre. `k!classement` : ouvert à tous, compte seulement les membres encore présents. Le bot a besoin de « Gérer le serveur ».
 - Site, vue d'ensemble : arrivées, départs et messages par jour. Ce sont des totaux, sans aucun membre.
 - Site, onglet **Annonces** : écris un message, regarde l'aperçu, publie. Il faut avoir le droit d'écrire dans le salon choisi.
 
@@ -131,17 +131,17 @@ Avec Kernel 1.19.1 ou plus récent et Kerneldash 1.1.0, ouvre **Mes vocaux** apr
 
 - `k!diagnostic` : permissions manquantes du bot, fonction par fonction.
 - `k!starboard config #salon [seuil]` (Pro) : les messages avec assez d'étoiles sont repris dans le salon.
-- `k!journal salon #salon` puis `k!journal type messages|voix|roles oui` (Pro) : messages modifiés ou supprimés, vocal, rôles.
-- `k!antiabus mentions|majuscules|emojis|ghostping` (Pro) : supprime les messages abusifs.
-- Vocaux (Pro) : `k!vocal modele`, `places`, `role`, `ajouter`, `retirer`.
+- `k!salon #salon` puis `k!type messages|voix|roles oui` (Pro) : messages modifiés ou supprimés, vocal, rôles.
+- `k!mentions`, `k!majuscules`, `k!emojis`, `k!ghostping` (Pro) : supprime les messages abusifs.
+- Vocaux (Pro) : `k!modele`, `k!places`, `k!vocal role`, `k!vocal ajouter`, `k!vocal retirer`.
 - Tout cela se règle aussi sur le site, onglet **Fonctions** (les champs viennent du schéma envoyé par le bot : `src/services/settingsSchema.js`). Pour ajouter un réglage au site, il suffit de l'ajouter dans ce schéma.
 
 ## Captcha et « sans le rôle, aucun accès » (Pro)
 
 1. `k!verification config @Vérifié mode:captcha age:3 expulsion:24` (rôle placé sous celui du bot).
 2. `k!verification panneau` dans le salon de vérification : le bouton « Me vérifier » envoie une image avec un code à recopier.
-3. `k!verification membres` : donne le rôle à tous les membres actuels (à faire AVANT l'étape 4).
-4. `k!verification installer` : sans le rôle, plus aucun salon n'est visible (sauf le salon de vérification). Annulable avec `k!verification desinstaller`.
+3. `k!membres` : donne le rôle à tous les membres actuels (à faire AVANT l'étape 4).
+4. `k!installer` : sans le rôle, plus aucun salon n'est visible (sauf le salon de vérification). Annulable avec `k!desinstaller`.
 Teste d'abord sur un serveur de test : l'installation change les permissions de @everyone.
 
 ## Panneau de configuration

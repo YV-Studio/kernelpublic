@@ -219,7 +219,7 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
         };
     }
 
-    // Test demandé par le propriétaire (k!testbackup site) : c'est le BOT qui propose la copie au site, sans attendre
+    // Test demandé par le propriétaire (k!site) : c'est le BOT qui propose la copie au site, sans attendre
     // que le stockage soit plein. Vraie copie complète (même chemin de code), rangée dans un dossier "test_..." puis supprimée.
     async function testExport({ keep = false, force = false, clean = false } = {}) {
         if (exporting) throw new Error('Une copie du site est déjà en cours : attends sa fin.');

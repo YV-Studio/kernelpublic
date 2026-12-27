@@ -97,7 +97,7 @@ async function proOption(interaction, settings, config, action) {
         if (!voice.canConfigure(lobby, category || lobby.parent)) return reply('Kernel a besoin de voir le salon et de déplacer les membres. Vérifie aussi ses permissions dans la catégorie (voir k!diagnostic).');
         settings.lobbies[lobby.id] = { categoryId: category?.id || null, template: null, limit: 0, roleId: null };
         saveGuildConfig(interaction.guild.id);
-        return reply(`Salon de création <#${lobby.id}> ajouté. Règle-le avec \`k!vocal modele\`, \`k!vocal places\` et \`k!vocal role\` (option salon:).`);
+        return reply(`Salon de création <#${lobby.id}> ajouté. Règle-le avec \`k!modele\`, \`k!places\` et \`k!vocal role\` (option salon:).`);
     }
 
     // modele, places, role : sur le salon donné (supplémentaire) ou sur le principal.

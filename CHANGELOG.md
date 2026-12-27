@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.26.3
+
+- 37 commandes de plus ont un nom court : `k!fermer` (tickets), `k!publier` (règlement), `k!start`, `k!reroll`, `k!end` (giveaways), `k!classement` (invitations), `k!installer` (vérification)...
+- Les noms partagés par plusieurs groupes (`voir`, `activer`, `ajouter`, `config`...) gardent le mot du groupe. Les anciennes formes longues marchent encore.
+
 ## 1.26.2
 
 - Les commandes de modération s'affichent sous leur nom court partout : `k!ban`, `k!kick`, `k!mute`, `k!warn`, `k!clear`... L'ancienne forme (`k!moderation ban`) marche encore.

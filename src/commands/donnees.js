@@ -76,7 +76,7 @@ module.exports = {
                             `C'est fait : tes données sont supprimées (${guildIds.length} serveur(s) concerné(s)).`,
                             ...(siteDone ? [] : ['Le site du tableau de bord ne répond pas : sa partie sera supprimée dès qu\'il répondra.']),
                             ...(kept.length ? ['', '**Gardé :**', ...kept.map((text) => `- ${text}`)] : []),
-                            ...(privacy.isOptedOut(userId) ? [] : ['', 'Si tu continues d\'écrire sur ces serveurs, le comptage reprend. Pour l\'arrêter : `k!donnees refuser`.']),
+                            ...(privacy.isOptedOut(userId) ? [] : ['', 'Si tu continues d\'écrire sur ces serveurs, le comptage reprend. Pour l\'arrêter : `k!refuser`.']),
                         ].join('\n').slice(0, 1900),
                         embeds: [], components: [],
                     });

@@ -227,7 +227,7 @@ function parseOptions(options, input, attachments = []) {
 }
 
 // Lit une invocation complète : sous-commande éventuelle puis arguments.
-// `forcedSubcommand` sert aux raccourcis (!ban = !moderation ban).
+// `forcedSubcommand` sert aux raccourcis (!ban, !fermer).
 function parseInvocation(definition, tail, { forcedSubcommand = null, attachments = [] } = {}) {
     const options = definition.options || [];
     const subcommands = options.filter((option) => option.type === Type.Subcommand);

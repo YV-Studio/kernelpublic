@@ -8,7 +8,7 @@ const { applyPairs } = require('../utils/settingCommand');
 const { rankInviters, countInvited } = require('../services/invites');
 const { COLORS } = require('../utils/embeds');
 
-// k!invitations classement | activer [salon] | desactiver
+// k!classement, k!invitations activer [salon] | desactiver
 module.exports = {
     name: 'invitations',
     async execute(interaction) {

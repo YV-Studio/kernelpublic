@@ -7,7 +7,7 @@ const { denyUnlessBotOwner } = require('../utils/permissions');
 const { getBridge } = require('../services/bridge');
 const { sizeText } = require('../services/bridge/export');
 
-// k!testbackup site : essai de la copie complète du site du tableau de bord vers le bot, SANS attendre que le stockage soit plein.
+// k!site : essai de la copie complète du site du tableau de bord vers le bot, SANS attendre que le stockage soit plein.
 // Ici c'est le bot qui propose la copie au site (dans la vraie vie, c'est le site qui la propose au bot). Même chemin de code.
 // Résumé du nettoyage : simulation par défaut, suppression réelle seulement avec nettoyer:oui.
 function cleanText(clean) {

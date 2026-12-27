@@ -28,7 +28,7 @@ async function createLink(interaction, channel) {
 
 async function generate(interaction, channel) {
     if (findFrequencyByChannel(channel.id)) {
-        return replyEphemeral(interaction, 'Ce salon est déjà lié à une fréquence. Utilise `k!interserveur gerer` (action : delier) d\'abord.');
+        return replyEphemeral(interaction, 'Ce salon est déjà lié à une fréquence. Utilise `k!gerer` (action : delier) d\'abord.');
     }
     if (!channel.permissionsFor(interaction.guild.members.me).has('ManageWebhooks')) return replyEphemeral(interaction, NO_WEBHOOK_PERMISSION);
 
@@ -46,7 +46,7 @@ async function generate(interaction, channel) {
             .setColor(COLORS.blurple)
             .setDescription(
                 `Voici la fréquence sur laquelle écoute le salon ${channel}\u00a0:\n\n\`\`\`#${code}\`\`\`\n` +
-                'Afin de connecter un autre salon sur celui-là, veuillez renseigner cette fréquence à la suite de la commande `k!interserveur lier`.'
+                'Afin de connecter un autre salon sur celui-là, veuillez renseigner cette fréquence à la suite de la commande `k!lier`.'
             )
             .setFooter({ text: `${BOT_NAME} v${BOT_VERSION}` })
             .setTimestamp(),
@@ -62,7 +62,7 @@ async function link(interaction, channel) {
     if (existing) {
         return replyEphemeral(interaction, existing.code === code
             ? 'Ce salon est déjà lié à cette fréquence.'
-            : 'Ce salon est déjà lié à une autre fréquence. Délie-le d\'abord avec `k!interserveur gerer`.');
+            : 'Ce salon est déjà lié à une autre fréquence. Délie-le d\'abord avec `k!gerer`.');
     }
     if (frequency.locked && frequency.ownerId !== interaction.user.id && !hasPermission(interaction, 'Administrator')) {
         return replyEphemeral(interaction, 'Cette fréquence est verrouillée : son créateur n\'accepte plus de nouvelles liaisons.');
@@ -84,7 +84,7 @@ async function link(interaction, channel) {
 async function manage(interaction, channel) {
     const action = interaction.options.getString('action');
     const found = findFrequencyByChannel(channel.id);
-    if (!found) return replyEphemeral(interaction, 'Ce salon n\'est lié à aucune fréquence. Utilise `k!interserveur generer` ou `k!interserveur lier`.');
+    if (!found) return replyEphemeral(interaction, 'Ce salon n\'est lié à aucune fréquence. Utilise `k!generer` ou `k!lier`.');
     const { code, frequency, entry } = found;
 
     if (action === 'voir') {
