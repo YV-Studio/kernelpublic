@@ -11,6 +11,7 @@
 const fs = require('fs');
 const client = require('../../client');
 const logger = require('../../utils/logger');
+const { describeError } = require('../../utils/errorCodes');
 const { startJob } = require('../jobs');
 const { BOT_VERSION, OWNER_ID, paths } = require('../../config');
 const { getGuildConfig } = require('../../storage/guildConfig');
@@ -183,7 +184,7 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
         for (const action of actions) {
             const result = await (action?.field === 'oauth' ? discordLogin(action) : applyAction(discordClient, action)).catch((error) => {
                 log.warn('bridge', `Changement ${action?.id} impossible`, error);
-                return { ok: false, message: 'Erreur interne du bot' };
+                return { ok: false, message: describeError(error) };
             });
             pendingAcks.push({
                 id: action.id, ok: result.ok, message: result.message,

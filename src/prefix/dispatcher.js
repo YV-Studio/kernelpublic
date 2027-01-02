@@ -3,6 +3,7 @@
 const { PREFIX } = require('../config');
 const { loadCommands } = require('../commands');
 const logger = require('../utils/logger');
+const { errorCode, describeError } = require('../utils/errorCodes');
 const { isTrusted } = require('../utils/permissions');
 const { safeReply } = require('../utils/replies');
 const { checkCommandRate, isExempt } = require('../services/overload');
@@ -119,8 +120,8 @@ async function handlePrefixCommand(message, member) {
     try {
         await handler.execute(interaction);
     } catch (error) {
-        logger.error('commande', `Erreur sur ${PREFIX}${definition.name}`, error);
-        await safeReply(interaction, `Une erreur est survenue. Réessaie dans un instant ou signale-le avec \`${PREFIX}bugreport\`.`);
+        logger.error('commande', `Erreur ${errorCode(error)} sur ${PREFIX}${definition.name}`, error);
+        await safeReply(interaction, `${describeError(error)} Réessaie dans un instant ou signale ce code avec \`${PREFIX}bugreport\`.`);
     }
     return true;
 }

@@ -15,6 +15,7 @@ const { COLORS } = require('../utils/embeds');
 const { saveGuildConfig } = require('../storage/guildConfig');
 const { sendLog } = require('./modLog');
 const logger = require('../utils/logger');
+const { describeError } = require('../utils/errorCodes');
 
 const CONFIRM_PREFIX = 'verif_setup:';
 const READ_ONLY = { ViewChannel: true, ReadMessageHistory: true, SendMessages: false, AddReactions: false, CreatePublicThreads: false, CreatePrivateThreads: false, SendMessagesInThreads: false };
@@ -100,7 +101,7 @@ async function runInstall(guild, config, channelId, userId) {
     } catch (error) {
         logger.warn('verification', `Installation impossible sur ${guild.id}, retour en arrière`, error);
         for (const step of undo.reverse()) await Promise.resolve().then(step).catch(() => {});
-        return 'L\'installation a échoué et tout a été remis comme avant. Vérifie mes permissions (« Gérer les rôles », « Gérer les salons ») et la position de mon rôle.';
+        return `${describeError(error)} L'installation a échoué et tout a été remis comme avant. Vérifie mes permissions (« Gérer les rôles », « Gérer les salons ») et la position de mon rôle.`;
     }
 
     v.install = { everyoneHadView: hadView, channelId: channel.id, at: Date.now() };

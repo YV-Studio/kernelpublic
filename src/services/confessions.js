@@ -6,6 +6,7 @@ const client = require('../client');
 const { confessions: settings } = require('../config');
 const { COLORS } = require('../utils/embeds');
 const logger = require('../utils/logger');
+const { describeError } = require('../utils/errorCodes');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const { findBannedWord, detectLink } = require('./textMatch');
 
@@ -128,7 +129,7 @@ async function publishDueConfessions() {
                 problem = item.kind === 'reply' ? await publishReply(guild, config, item) : await publishConfession(guild, config, item);
             } catch (error) {
                 logger.warn('confession', `Publication impossible (${guild.name})`, error);
-                problem = 'Erreur interne du bot.';
+                problem = describeError(error);
             }
             if (problem) await tellAuthor(item.authorId, `Ton ${item.kind === 'reply' ? 'message' : 'texte'} n'a pas pu être publié sur **${guild.name}** : ${problem}`);
             saveGuildConfig(guild.id);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.0
+
+- Chaque erreur imprévue affiche un **code à 3 chiffres** et sa cause : 1xx Discord (101 = permission manquante), 2xx réseau, 3xx disque, 500 et plus = bug du bot.
+- Le code d'un bug désigne le fichier fautif. Pour le traduire : `node src/utils/errorCodes.js 101`, avec la même version du bot.
+
 ## 1.26.3
 
 - 37 commandes de plus ont un nom court : `k!fermer` (tickets), `k!publier` (règlement), `k!start`, `k!reroll`, `k!end` (giveaways), `k!classement` (invitations), `k!installer` (vérification)...

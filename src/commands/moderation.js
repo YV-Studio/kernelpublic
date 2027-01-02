@@ -6,6 +6,7 @@ const { COLORS, getEmbedColor } = require('../utils/embeds');
 const { EPHEMERAL, replyEphemeral } = require('../utils/replies');
 const { denyUnlessPermitted, actorOutranks, botOutranks } = require('../utils/permissions');
 const { stripLegacyLockPrefix } = require('../utils/text');
+const { describeError } = require('../utils/errorCodes');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const { limits } = require('../config');
 const { sendLog, recordCase, findCase, formatModerator, markBotAction, auditAction } = require('../services/modLog');
@@ -302,8 +303,8 @@ const handlers = {
             const deleted = await interaction.channel.bulkDelete(toDelete, true);
             await auditAction(interaction, `${deleted.size} message(s) supprimé(s) dans <#${interaction.channel.id}>${user ? ` (de ${user.tag})` : ''}`);
             return interaction.editReply(`**${deleted.size}** message(s) supprimé(s)${user ? ` de ${user.tag}` : ''}.`);
-        } catch {
-            return interaction.editReply('Erreur lors de la suppression (permissions manquantes ?).');
+        } catch (error) {
+            return interaction.editReply(`${describeError(error)} Les messages n'ont pas été supprimés.`);
         }
     },
 

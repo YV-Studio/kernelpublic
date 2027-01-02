@@ -4,6 +4,7 @@ const { Events } = require('discord.js');
 const client = require('../client');
 const { safeReply } = require('../utils/replies');
 const logger = require('../utils/logger');
+const { errorCode, describeError } = require('../utils/errorCodes');
 const { getGuildConfig, saveGuildConfig } = require('../storage/guildConfig');
 const giveaways = require('../services/giveaways');
 const polls = require('../services/polls');
@@ -69,8 +70,8 @@ async function dispatch(interaction) {
 
 client.on(Events.InteractionCreate, (interaction) => {
     dispatch(interaction).catch(async (error) => {
-        logger.error('interaction', `Erreur sur ${interaction.customId || interaction.commandName}`, error);
-        await safeReply(interaction, localizeText(`Une erreur est survenue. Réessaie dans un instant ou signale-le avec \`${PREFIX}bugreport\`.`, getPrefix(interaction.guildId)));
+        logger.error('interaction', `Erreur ${errorCode(error)} sur ${interaction.customId || interaction.commandName}`, error);
+        await safeReply(interaction, localizeText(`${describeError(error)} Réessaie dans un instant ou signale ce code avec \`${PREFIX}bugreport\`.`, getPrefix(interaction.guildId)));
     });
 });
 

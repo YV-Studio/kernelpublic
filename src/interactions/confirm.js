@@ -5,6 +5,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('
 const { COLORS } = require('../utils/embeds');
 const { EPHEMERAL } = require('../utils/replies');
 const logger = require('../utils/logger');
+const { errorCode, describeError } = require('../utils/errorCodes');
 
 const PREFIX = 'confirm';
 const LIFETIME_MS = 60 * 1000;
@@ -65,8 +66,8 @@ async function handle(interaction) {
     try {
         await entry.run();
     } catch (error) {
-        logger.error('confirm', 'Action confirmée en erreur', error);
-        await entry.interaction.editReply({ content: 'Une erreur est survenue pendant l\'opération. Vérifie l\'état des salons.', embeds: [] });
+        logger.error('confirm', `Erreur ${errorCode(error)} sur une action confirmée`, error);
+        await entry.interaction.editReply({ content: `${describeError(error)} L'opération s'est arrêtée : vérifie l'état des salons.`, embeds: [] });
     }
     return true;
 }
