@@ -17,7 +17,7 @@ const { checkTempRoles } = require('../services/tempRoles');
 const { checkScheduledMessages } = require('../services/scheduledMessages');
 const { awardVoiceXp } = require('../services/levels');
 const { kickUnverifiedAll } = require('../services/verification');
-const { reconcileAll } = require('../services/tempVoice');
+const { reconcileAll, retryLobbies } = require('../services/tempVoice');
 const { refreshPanel } = require('../interactions/tempVoice');
 const { checkReminders } = require('../services/reminders');
 const { checkTwitchLive } = require('../services/twitch');
@@ -99,6 +99,8 @@ client.once(Events.ClientReady, async () => {
         name: 'tempVoice', intervalMs: jobs.tempVoice, initialDelayMs: 10_000,
         run: () => reconcileAll(client.guilds.cache.values(), refreshPanel),
     });
+    // Sans attendre la fin : un serveur ralenti par Discord ne retarde pas les autres.
+    startJob({ name: 'tempVoiceRetry', intervalMs: jobs.tempVoiceRetry, initialDelayMs: 10_000, run: () => { retryLobbies(client.guilds.cache.values(), refreshPanel); } });
     startJob({ name: 'verification', intervalMs: jobs.verification, run: kickUnverifiedAll, initialDelayMs: 90_000 });
     startJob({ name: 'maintenance', intervalMs: jobs.maintenance, run: runMaintenance, initialDelayMs: 60_000 });
 

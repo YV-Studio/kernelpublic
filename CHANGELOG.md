@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.1
+
+- **Vocaux temporaires** : un membre resté coincé dans le salon de création est repris toutes les 5 secondes, même si le bot a redémarré pendant qu'il attendait.
+
 ## 1.28.0
 
 - **Sauvegarde du site retirée** : plus de copie vers le bot, plus de nettoyage automatique du site, plus de `k!testbackup`. Le bot ne touche pas aux anciens dossiers `agarder/site_backups/`. L'onglet Bot montre toujours la place prise (site 1.5.1).

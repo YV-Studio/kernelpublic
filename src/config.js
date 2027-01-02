@@ -12,7 +12,7 @@ const DAY = 24 * HOUR;
 
 module.exports = {
     BOT_NAME: 'Kernel',
-    BOT_VERSION: '1.28.0',
+    BOT_VERSION: '1.28.1',
     // Doit venir uniquement du .env : aucun identifiant personnel codé en dur dans le code source.
     OWNER_ID: process.env.BOT_OWNER_ID || null,
     TIMEZONE: process.env.BOT_TIMEZONE || 'Europe/Paris',
@@ -48,6 +48,7 @@ module.exports = {
         presence: 10 * MINUTE,
         voiceXp: MINUTE,
         tempVoice: MINUTE,
+        tempVoiceRetry: 5_000,      // membres restés coincés dans un salon de création
         verification: 10 * MINUTE,
         maintenance: DAY,
     },
@@ -73,7 +74,7 @@ module.exports = {
 
     tempVoice: {
         renameWaitMs: 3_000,      // attente maximale d'un changement de nom avant de continuer en arrière-plan
-        createCooldownMs: 5_000,  // un membre ne peut pas faire créer un vocal plus d'une fois toutes les 5 s
+        createCooldownMs: 4_000,  // délai entre deux créations d'un membre ; plus court que tempVoiceRetry, sinon une reprise sur deux est sautée
         maxRooms: 50,             // vocaux temporaires ouverts en même temps par serveur
         maxExtraLobbies: 5,       // salons de création supplémentaires (Pro)
     },

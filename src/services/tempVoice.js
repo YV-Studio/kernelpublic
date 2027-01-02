@@ -349,7 +349,13 @@ async function reconcile(guild, id, refreshPanel) {
 
 async function moveFromLobby(guild, member, lobbyId, channel) {
     if (guild.voiceStates.cache.get(member.id)?.channelId !== lobbyId) return false;
-    await member.voice.setChannel(channel, 'Salon vocal temporaire');
+    try {
+        await member.voice.setChannel(channel, 'Salon vocal temporaire');
+    } catch (error) {
+        if (error.code !== RESTJSONErrorCodes.TargetUserIsNotConnectedToVoice) throw error;
+        guild.voiceStates.cache.delete(member.id); // déjà parti selon Discord : sans cela, la reprise recréerait un vocal sans fin
+        return false;
+    }
     return true;
 }
 
@@ -432,6 +438,18 @@ async function handleVoiceChange(oldState, newState, refreshPanel) {
     });
 }
 
+// Reprend les membres restés dans un salon de création (création ratée, ou bot redémarré pendant qu'ils attendaient).
+// Un serveur encore occupé est laissé au passage suivant : les demandes ne s'empilent pas.
+async function retryLobbies(guilds, refreshPanel) {
+    await Promise.all([...guilds].filter(guild => guild.available && !pending.has(guild.id)).map(async guild => {
+        for (const state of [...guild.voiceStates.cache.values()].filter(({ channelId }) => lobbyInfo(guild, channelId))) {
+            const member = state.member || await guild.members.fetch(state.id).catch(() => null);
+            // L'erreur est déjà gardée par noteProblem : pas une ligne de journal toutes les 5 secondes.
+            await handleVoiceChange({ channelId: null }, { guild, member, channelId: state.channelId }, refreshPanel).catch(() => {});
+        }
+    }));
+}
+
 async function reconcileAll(guilds, refreshPanel) {
     for (const guild of guilds) {
         if (!guild.available) continue;
@@ -455,5 +473,5 @@ const resetCooldowns = () => lastCreate.clear();
 module.exports = {
     editRoom, RENAME_PENDING, lastProblem, basePermissions,
     SLOTS, profileOf, activeSlot, clearProfile, resetRoom, resetCooldowns, lobbyInfo, media, modes, listLimit, serialize, settingsFor, canConfigure, canJoinRoom, buildOverwrites,
-    controlledRoom, changeRoom, transfer, saveProfile, setStatus, handleVoiceChange, reconcileAll, updateRoomNames, renameOpenRooms, TEMPLATE_RENAME_FAILED, TEMPLATE_RENAME_PENDING,
+    controlledRoom, changeRoom, transfer, saveProfile, setStatus, handleVoiceChange, retryLobbies, reconcileAll, updateRoomNames, renameOpenRooms, TEMPLATE_RENAME_FAILED, TEMPLATE_RENAME_PENDING,
 };

@@ -145,6 +145,32 @@ test('entrée, transfert automatique et suppression du vocal vide', async () => 
     assert.ok(guild.channels.cache.has(LOBBY_ID));
 });
 
+test('membre coincé dans le salon de création : repris tout seul, sans vocal en double ni boucle', async () => {
+    const { guild, user, created, place } = fixture('722222222222222222');
+    voice.settingsFor(guild).lobbyId = LOBBY_ID;
+    const retry = () => { voice.resetCooldowns(); return voice.retryLobbies([guild], async () => {}); };
+    const move = user.voice.setChannel;
+
+    user.voice.setChannel = async () => { throw new Error('panne'); };
+    place(user, LOBBY_ID);
+    await retry();
+    assert.equal(guild.channels.cache.has(ROOM_ID), false, 'aucun vocal vide après un échec');
+    user.voice.setChannel = move;
+    await retry();
+    assert.equal(guild.voiceStates.cache.get(user.id).channelId, ROOM_ID);
+    await retry();
+    assert.equal(created.length, 2, 'un membre servi n\'est plus repris');
+
+    // Membre fantôme : Discord répond qu'il n'est plus en vocal.
+    voice.settingsFor(guild).rooms = {};
+    place(user, LOBBY_ID);
+    user.voice.setChannel = async () => { throw Object.assign(new Error('not connected'), { code: 40032 }); };
+    await retry();
+    await retry();
+    assert.equal(created.length, 3, 'un seul essai pour un membre fantôme');
+    assert.ok(limits.createCooldownMs < 5000);
+});
+
 test('un déplacement Discord refusé ne laisse aucun salon vide', async () => {
     const { guild, user, place } = fixture('788888888888888888');
     const settings = voice.settingsFor(guild);
