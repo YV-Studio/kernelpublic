@@ -372,6 +372,24 @@ test('journal : vocal et rôles', async () => {
     assert.match(f.sent[1].embeds[0].toJSON().description, /\+ <@&c>[\s\S]*- <@&a>/);
 });
 
+test('journal : choisir le salon suffit pour écrire, un choix déjà fait est gardé', async () => {
+    const f = journalFixture('j6', { channelId: null, messages: false, voice: false, roles: false });
+    const choose = async () => {
+        const fake = fakeMessage(`k!journal salon <#${ID(140)}>`, { authorId: `6${String(++counter).padStart(17, '0')}`, ...ADMIN });
+        fake.message.guild = f.guild;
+        fake.message.guildId = f.guild.id;
+        await handlePrefixCommand(fake.message, fake.member);
+        return said(fake);
+    };
+    assert.match(await choose(), /Entrées et sorties de vocal : activé/);
+    await journal.logVoice({ channelId: 'c1', channel: '#v1' }, { guild: f.guild, member: { user: { bot: false }, toString: () => '<@1>' }, channelId: null });
+    assert.match(f.sent[0].embeds[0].toJSON().description, /a quitté #v1/);
+    assert.deepEqual([f.config.journal.messages, f.config.journal.voice, f.config.journal.roles], [true, true, true]);
+    f.config.journal.messages = false;
+    await choose();
+    assert.equal(f.config.journal.messages, false);
+});
+
 // ---------- anti-abus ----------
 
 const abuseDefaults = () => ({ mentions: { enabled: true, max: 5 }, caps: { enabled: true, percent: 70, minLength: 15 }, emojis: { enabled: true, max: 10 }, ghostPing: true });

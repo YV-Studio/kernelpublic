@@ -131,7 +131,7 @@ Avec Kernel 1.19.1 ou plus récent et Kerneldash 1.1.0, ouvre **Mes vocaux** apr
 
 - `k!diagnostic` : permissions manquantes du bot, fonction par fonction.
 - `k!starboard config #salon [seuil]` (Pro) : les messages avec assez d'étoiles sont repris dans le salon.
-- `k!salon #salon` puis `k!type messages|voix|roles oui` (Pro) : messages modifiés ou supprimés, vocal, rôles.
+- `k!journal salon #salon` (Pro) : messages modifiés ou supprimés, vocal, rôles. Couper un type : `k!journal type messages|voix|roles non`.
 - `k!mentions`, `k!majuscules`, `k!emojis`, `k!ghostping` (Pro) : supprime les messages abusifs.
 - Vocaux (Pro) : `k!modele`, `k!places`, `k!vocal role`, `k!vocal ajouter`, `k!vocal retirer`.
 - Tout cela se règle aussi sur le site, onglet **Fonctions** (les champs viennent du schéma envoyé par le bot : `src/services/settingsSchema.js`). Pour ajouter un réglage au site, il suffit de l'ajouter dans ce schéma.

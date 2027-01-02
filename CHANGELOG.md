@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.2
+
+- **Journal** : `k!journal salon #salon` suffit. Les messages, le vocal et les rôles s'allument tout seuls si rien n'était allumé (avant, le salon restait vide).
+
 ## 1.28.1
 
 - **Vocaux temporaires** : un membre resté coincé dans le salon de création est repris toutes les 5 secondes, même si le bot a redémarré pendant qu'il attendait.

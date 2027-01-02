@@ -16,7 +16,10 @@ module.exports = {
 
         if (sub === 'salon') {
             const channel = interaction.options.getChannel('salon');
-            return applyPairs(interaction, 'journal', [['journal.channelId', channel ? channel.id : null]]);
+            // Tous les types sont coupés par défaut : sans cela, le salon serait réglé mais resterait vide.
+            const nothingOn = !journal.messages && !journal.voice && !journal.roles;
+            const types = channel && nothingOn ? Object.values(TYPES).map((key) => [key, true]) : [];
+            return applyPairs(interaction, 'journal', [['journal.channelId', channel ? channel.id : null], ...types]);
         }
         if (sub === 'type') {
             return applyPairs(interaction, 'journal', [[TYPES[interaction.options.getString('type')], interaction.options.getBoolean('actif')]]);
