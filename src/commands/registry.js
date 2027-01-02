@@ -385,19 +385,6 @@ const commandDefinitions = [
         name: 'dashboard', description: 'Obtenir un code pour te connecter au tableau de bord web (à écrire en message privé)',
     },
     {
-        name: 'testbackup', description: 'Tester la copie complète du site du tableau de bord vers le bot (propriétaire du bot)',
-        options: [
-            {
-                name: 'site', description: 'Le bot propose une copie au site, la reçoit et la vérifie (puis la supprime)', type: Option.Subcommand,
-                options: [
-                    { name: 'garder', description: 'Garder la copie de test sur le bot au lieu de la supprimer', type: Option.Boolean, namedOnly: true },
-                    { name: 'tout', description: 'Accepter de copier un site de plus de 100 Mo', type: Option.Boolean, namedOnly: true },
-                    { name: 'nettoyer', description: 'Supprimer VRAIMENT du site les fichiers copiés et vérifiés (sinon : simulation). La copie est alors gardée.', type: Option.Boolean, namedOnly: true },
-                ],
-            },
-        ],
-    },
-    {
         name: 'partenariat', description: 'Annoncer un partenariat avec un autre serveur',
         options: [
             { name: 'avec', description: 'Représentant du serveur partenaire', type: Option.User },

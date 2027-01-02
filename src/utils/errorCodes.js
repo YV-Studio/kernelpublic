@@ -29,6 +29,7 @@ const CAUSES = {
     201: 'adresse introuvable (réseau de l\'hébergeur)',
     202: 'le service contacté met trop de temps à répondre',
     203: 'la connexion a été coupée',
+    204: 'le site du tableau de bord ne répond pas ou refuse la demande',
     301: 'le disque du bot est plein',
     302: 'le bot n\'a pas le droit de lire ou d\'écrire un de ses fichiers',
     303: 'un fichier du bot est introuvable',
@@ -59,6 +60,7 @@ function bugCode(error) {
 }
 
 function errorCode(error) {
+    if (error?.name === 'BridgeError') return 204;
     const code = error?.code ?? error?.cause?.code;
     if (DISCORD[code]) return DISCORD[code];
     if (SYSTEM[code]) return SYSTEM[code];

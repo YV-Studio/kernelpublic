@@ -7,7 +7,6 @@ const { time } = require('../config');
 // envoyées en message privé. Clé : "commande" ou "commande:sous-commande".
 const PRIVATE_REPLIES = new Set([
     'viewserv',
-    'testbackup',
     'dashboard',
     'donnees',
     'config',

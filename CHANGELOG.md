@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.0
+
+- **Sauvegarde du site retirée** : plus de copie vers le bot, plus de nettoyage automatique du site, plus de `k!testbackup`. Le bot ne touche pas aux anciens dossiers `agarder/site_backups/`. L'onglet Bot montre toujours la place prise (site 1.5.1).
+- Le message de démarrage (`k!setstartup`) affiche la version du bot et dit si le site est connecté.
+- Le message d'erreur fatale affiche la version et le code d'erreur.
+
 ## 1.27.0
 
 - Chaque erreur imprévue affiche un **code à 3 chiffres** et sa cause : 1xx Discord (101 = permission manquante), 2xx réseau, 3xx disque, 500 et plus = bug du bot.

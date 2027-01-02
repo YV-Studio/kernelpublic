@@ -8,12 +8,11 @@
 //     le bot revient tout seul à une vérification toutes les 3 s, puis réessaie plus tard.
 // Actif seulement si DASHBOARD_API_URL et DASHBOARD_API_SECRET sont renseignés.
 
-const fs = require('fs');
 const client = require('../../client');
 const logger = require('../../utils/logger');
 const { describeError } = require('../../utils/errorCodes');
 const { startJob } = require('../jobs');
-const { BOT_VERSION, OWNER_ID, paths } = require('../../config');
+const { BOT_VERSION, OWNER_ID } = require('../../config');
 const { getGuildConfig } = require('../../storage/guildConfig');
 const { createClient } = require('./client');
 const { buildGuildSnapshot, MANAGE } = require('./snapshot');
@@ -22,7 +21,6 @@ const { generateCode, hashCode, formatCode } = require('./loginCode');
 const blacklist = require('../blacklist');
 const { parseLoginRequest, identifyFromCode } = require('./discordLogin');
 const { flushSiteErasures } = require('../privacy');
-const { receiveExport, sizeText } = require('./export');
 
 const SYNC_MS = 10 * 1000;       // vérification classique (secours)
 const SYNC_FAST_MS = 3 * 1000;   // vérification de secours quand l'attente longue ne marche pas
@@ -32,7 +30,6 @@ const PUSH_MS = 5 * 60 * 1000;
 const BATCH_BYTES = 400 * 1024;
 const MEMBER_FETCH_LIMIT = 5000;
 const ACK_MAX_BYTES = 1_800_000; // le site refuse une requête de plus de 3 Mo : les gros résultats (exports) partent en plusieurs fois
-const TEST_MAX_BYTES = 100 * 1024 * 1024; // un test ne copie pas plus de 100 Mo sans accord explicite
 
 function readSettings(env = process.env) {
     const url = (env.DASHBOARD_API_URL || '').trim().replace(/\/+$/, '');
@@ -55,7 +52,6 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
     let failures = 0;
     let waitUntil = 0;
     let wasDown = false;
-    let exporting = false;
 
     async function tellOwner(text) {
         if (!OWNER_ID) return;
@@ -65,34 +61,6 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
         } catch {
             // messages privés fermés : le journal du bot garde l'information
         }
-    }
-
-    // Le site annonce que son stockage approche de la limite : on copie TOUT vers le bot, en tâche de fond.
-    function startExport(offer) {
-        if (exporting || !offer?.id) return;
-        exporting = true;
-        log.info('bridge', `Stockage du site à ${offer.percent} % : copie complète vers le bot`);
-        (async () => {
-            try {
-                await tellOwner(`Le site du tableau de bord est rempli à **${offer.percent} %** (${sizeText(offer.usedBytes)}). Je copie tout vers le bot, je te préviens à la fin.`);
-                const result = await receiveExport({ api, offer, rootDir: paths.siteBackups, log });
-                const clean = result.cleanup;
-                const cleanText = clean.mode === 'real'
-                    ? ` Nettoyage du site : **${clean.deleted} fichier(s) supprimés** (${sizeText(clean.freedBytes)} libérés) après vérification SHA-256 de chacun, ${clean.keptCount} gardés par prudence, code du site intact. Cette copie est maintenant le SEUL exemplaire des fichiers supprimés : ne la supprime pas.`
-                    : ' Rien n\'a été supprimé sur le site : pense à faire de la place.';
-                const text = result.complete
-                    ? `Copie du site terminée : ${result.files} fichiers (${sizeText(result.bytes)}, tous vérifiés par SHA-256) et ${result.rows} enregistrements, dans \`${result.dir}\`.${cleanText}`
-                    : `Copie du site INCOMPLÈTE : ${result.files} fichiers copiés, **${result.skippedCount} non copiés** (pas assez de place sur le bot ou liste trop longue). La base est entière.${clean.mode === 'real' ? ` Seuls les fichiers copiés et vérifiés ont été supprimés du site (${clean.deleted}).` : ''} Détails : \`${result.dir}/LISEZMOI.txt\`.`;
-                log.info('bridge', text);
-                await tellOwner(text);
-            } catch (error) {
-                log.warn('bridge', 'Copie du site échouée', error);
-                await api.call('export_done', { id: offer.id, ok: false, message: String(error.message).slice(0, 200) }).catch(() => {});
-                await tellOwner(`La copie du site vers le bot a échoué : ${error.message}. Je réessaie dans une heure.`);
-            } finally {
-                exporting = false;
-            }
-        })();
     }
 
     // Le bot doit connaître les membres du serveur pour savoir qui a "Gérer le serveur".
@@ -176,7 +144,6 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
             pendingAcks.unshift(...acks);
             throw error;
         }
-        if (reply.export) startExport(reply.export);
         if (reply.messages) announceMessages(reply.messages).catch(() => {});
         const touched = new Set(reply.refresh || []);
         const actions = reply.actions || [];
@@ -218,29 +185,6 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
                 if (failures === 1 || failures % 30 === 0) log.warn('bridge', `Liaison avec le tableau de bord impossible (${name}) : ${error.message}`);
             }
         };
-    }
-
-    // Test demandé par le propriétaire (k!site) : c'est le BOT qui propose la copie au site, sans attendre
-    // que le stockage soit plein. Vraie copie complète (même chemin de code), rangée dans un dossier "test_..." puis supprimée.
-    async function testExport({ keep = false, force = false, clean = false } = {}) {
-        if (exporting) throw new Error('Une copie du site est déjà en cours : attends sa fin.');
-        exporting = true;
-        try {
-            const started = Date.now();
-            const { offer } = await api.call('export_request', { test: true });
-            if (offer.usedBytes > TEST_MAX_BYTES && !force) {
-                const error = new Error(`Le site occupe ${sizeText(offer.usedBytes)} : un test copierait tout. Relance avec \`tout:oui\` si c'est voulu.`);
-                error.tooBig = true;
-                throw error;
-            }
-            // Nettoyage réel demandé (clean) : la copie devient le SEUL exemplaire des fichiers supprimés du site, donc elle est gardée.
-            const result = await receiveExport({ api, offer, rootDir: paths.siteBackups, log, test: true, cleanup: clean ? 'real' : 'dry' });
-            const kept = keep || (clean && result.cleanup.deleted > 0);
-            if (!kept) await fs.promises.rm(result.dir, { recursive: true, force: true });
-            return { ...result, offer, kept, seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) };
-        } finally {
-            exporting = false;
-        }
     }
 
     // k!dashboard : le BOT connaît l'identité Discord de la personne (le site ne peut pas joindre Discord). Il crée un code,
@@ -359,10 +303,10 @@ function createBridge({ discordClient = client, settings, fetchImpl, discordFetc
     // Pour les tests et la reprise : lance la boucle tout de suite.
     function runLoop() { running = true; return loop(); }
 
-    return { start, stop, runLoop, get mode() { return mode; }, sync, pushGuilds, botStatus, pendingAcks, api, testExport, issueLoginCode, prepareLogin, get exporting() { return exporting; } };
+    return { start, stop, runLoop, get mode() { return mode; }, sync, pushGuilds, botStatus, pendingAcks, api, issueLoginCode, prepareLogin };
 }
 
-// Liaison en cours (une seule) : les commandes du bot s'en servent (k!testbackup).
+// Liaison en cours (une seule) : les commandes du bot s'en servent (k!dashboard).
 let current = null;
 const getBridge = () => current;
 const setBridge = (bridge) => { current = bridge; };

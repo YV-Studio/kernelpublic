@@ -12,7 +12,7 @@ const DAY = 24 * HOUR;
 
 module.exports = {
     BOT_NAME: 'Kernel',
-    BOT_VERSION: '1.27.0',
+    BOT_VERSION: '1.28.0',
     // Doit venir uniquement du .env : aucun identifiant personnel codé en dur dans le code source.
     OWNER_ID: process.env.BOT_OWNER_ID || null,
     TIMEZONE: process.env.BOT_TIMEZONE || 'Europe/Paris',
@@ -24,7 +24,6 @@ module.exports = {
         guildData: path.join(DATA_DIR, 'guild_data'),
         globalData: path.join(DATA_DIR, 'global_data.json'),
         depopBackups: path.join(DATA_DIR, 'depop_backups'),
-        siteBackups: path.join(DATA_DIR, 'site_backups'),
     },
 
     time: { MINUTE, HOUR, DAY },

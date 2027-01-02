@@ -15,6 +15,7 @@ test('codes d\'erreur : chaque cause connue a son numéro', () => {
     assert.equal(errorCode(error({ status: 503 })), 114);
     assert.equal(errorCode(error({ cause: { code: 'ENOTFOUND' } })), 201);
     assert.equal(errorCode(error({ name: 'TimeoutError', code: 23 })), 202);
+    assert.equal(errorCode(error({ name: 'BridgeError', status: 401 })), 204);
     assert.equal(errorCode(error({ code: 'ENOSPC' })), 301);
 });
 

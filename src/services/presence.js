@@ -2,11 +2,13 @@
 
 const { EmbedBuilder, ActivityType } = require('discord.js');
 const client = require('../client');
-const { BOT_NAME, TIMEZONE } = require('../config');
+const { BOT_NAME, BOT_VERSION, TIMEZONE } = require('../config');
 const { COLORS } = require('../utils/embeds');
 const logger = require('../utils/logger');
+const { describeError } = require('../utils/errorCodes');
 const { getGuildConfig } = require('../storage/guildConfig');
 const { getPrefix } = require('../prefix/prefixes');
+const { getBridge } = require('./bridge');
 
 function updatePresence() {
     const count = client.guilds.cache.size;
@@ -20,8 +22,22 @@ function formatNow() {
     return new Date().toLocaleString('fr-FR', { timeZone: TIMEZONE });
 }
 
+// Appel réel au site (signé) : « connecté » veut dire que l'adresse ET le secret sont bons.
+async function siteStatus() {
+    const bridge = getBridge();
+    if (!bridge) return 'non relié';
+    try {
+        await bridge.api.call('ping', {}, { timeoutMs: 8000 });
+        return 'connecté';
+    } catch (error) {
+        logger.warn('startup', 'Le site ne répond pas', error);
+        return `non connecté. ${describeError(error)}`;
+    }
+}
+
 async function sendStartupMessage() {
     let sent = false;
+    const site = await siteStatus();
     for (const guild of client.guilds.cache.values()) {
         const config = getGuildConfig(guild.id);
         const channel = config.startupChannelId && guild.channels.cache.get(config.startupChannelId);
@@ -33,6 +49,8 @@ async function sendStartupMessage() {
                 .setTitle(`${BOT_NAME} est en ligne`)
                 .setDescription(
                     'Le bot a démarré avec succès.\n' +
+                    `**Version :** ${BOT_VERSION}\n` +
+                    `**Site :** ${site}\n` +
                     `**Heure :** ${formatNow()}\n` +
                     `**Ping :** ${client.ws.ping} ms` +
                     (config.isPro ? '\n**Version Pro activée sur ce serveur**' : '')
@@ -58,11 +76,11 @@ async function sendCrashMessage(error) {
         await channel.send({ embeds: [
             new EmbedBuilder()
                 .setTitle(`${BOT_NAME} a rencontré une erreur fatale`)
-                .setDescription(`Le bot va redémarrer.\n**Heure :** ${formatNow()}\n\n${fence}\n${details}\n${fence}`)
+                .setDescription(`${describeError(error)} Le bot va redémarrer.\n**Version :** ${BOT_VERSION}\n**Heure :** ${formatNow()}\n\n${fence}\n${details}\n${fence}`)
                 .setColor(COLORS.danger)
                 .setTimestamp(),
         ] }).catch(() => {});
     }
 }
 
-module.exports = { updatePresence, sendStartupMessage, sendCrashMessage };
+module.exports = { updatePresence, siteStatus, sendStartupMessage, sendCrashMessage };

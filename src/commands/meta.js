@@ -189,13 +189,11 @@ const META = {
     panneau: { category: 'setup', access: admin },
     permall: { category: 'setup', access: strictGuildOwner },
     unpermall: { category: 'setup', access: strictGuildOwner },
-
     bugreport: { category: 'support', dm: true },
     setpro: { category: 'support', access: botOwner, dm: true },
     viewserv: { category: 'support', access: botOwner, private: true, dm: true },
     dashboard: { category: 'support', private: true, dm: true },
     donnees: { category: 'support', private: true, dm: true },
-    testbackup: { category: 'support', access: botOwner, private: true, dm: true, subs: { site: { access: botOwner, private: true } } },
 };
 
 // Accès d'une commande ou d'une de ses sous-commandes (la sous-commande remplace la commande).

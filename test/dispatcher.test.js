@@ -34,7 +34,7 @@ test('k!help : accueil avec le nombre de commandes par catégorie et le menu', a
     const embed = sent[0].embeds[0].toJSON();
     assert.match(embed.title, /^Help/);
     assert.match(embed.description, /`44` \*\*Modération\*\*/);
-    assert.match(embed.description, /Toutes les commandes : `169`/);
+    assert.match(embed.description, /Toutes les commandes : `168`/);
     assert.equal(sent[0].components.length, 1);
     assert.equal(sent[0].allowedMentions.repliedUser, false);
     assert.equal(sent[0].failIfNotExists, false);

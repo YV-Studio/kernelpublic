@@ -175,22 +175,6 @@ test('serveur de contrôle : /health seulement, plus aucun tableau de bord dans 
     server.close();
 });
 
-test('k!testbackup : le bot propose la copie au site ; un site volumineux demande un accord explicite', async () => {
-    const calls = [];
-    const fetchImpl = async (url, options) => {
-        const route = new URL(url).searchParams.get('r');
-        calls.push({ route, body: JSON.parse(options.body) });
-        if (route === 'export_request') return fakeResponse(200, { ok: true, offer: { id: 'abc123abc123abc1', usedBytes: 200 * 1024 * 1024, limitBytes: 5 * 1024 ** 3, percent: 3.9, files: 10 } });
-        return fakeResponse(500, { error: 'inattendu' });
-    };
-    const bridge = createBridge({ discordClient: fakeClient, settings: { url: 'https://site.test', secret: SECRET }, fetchImpl, log: { info() {}, warn() {} } });
-    await assert.rejects(bridge.testExport(), (error) => error.tooBig === true && /200\.0 Mo/.test(error.message) && /tout:oui/.test(error.message));
-    assert.deepEqual(calls, [{ route: 'export_request', body: { test: true } }]);
-    assert.equal(bridge.exporting, false); // le verrou est bien relâché après un refus
-    await assert.rejects(bridge.testExport({ force: true }), /inattendu/);
-    assert.equal(bridge.exporting, false);
-});
-
 // ----- Réponses rapides : attente longue -----
 
 function loopFixture({ failSyncs = 0, instant = false, waitSeconds = 15 } = {}) {

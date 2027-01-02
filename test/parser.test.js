@@ -115,7 +115,7 @@ test('longueur maximale : une option trop longue est refusée', () => {
 });
 
 test('noms courts : toute sous-commande au nom unique s\'écrit seule, les noms partagés non', () => {
-    assert.equal(shortcuts.size, 54);
+    assert.equal(shortcuts.size, 53);
     for (const [name, definition] of shortcuts) assert.deepEqual(lookupCommand(name), { definition, subcommand: name, shortcut: true });
     assert.equal(lookupCommand('fermer').definition.name, 'ticket');
     for (const shared of ['voir', 'activer', 'ajouter']) assert.equal(lookupCommand(shared), null);

@@ -10,7 +10,6 @@ const { fakeMessage } = require('./helpers');
 const discordClient = require('../src/client');
 const { handlePrefixCommand } = require('../src/prefix/dispatcher');
 const { DM_COMMANDS } = require('../src/prefix/dm');
-const { setBridge } = require('../src/services/bridge');
 const { getGuildConfig } = require('../src/storage/guildConfig');
 const { globalData } = require('../src/storage/globalData');
 const { checkReminders } = require('../src/services/reminders');
@@ -28,7 +27,7 @@ const dmRun = async (content, { hold = false, ...options } = {}) => {
 const sentText = (sent) => sent.map((payload) => payload.content || '').join('\n');
 
 test('liste des commandes disponibles en message privé', () => {
-    assert.deepEqual([...DM_COMMANDS].sort(), ['avatar', 'bugreport', 'dashboard', 'donnees', 'help', 'rappel', 'setpro', 'status', 'testbackup', 'userinfo', 'viewserv']);
+    assert.deepEqual([...DM_COMMANDS].sort(), ['avatar', 'bugreport', 'dashboard', 'donnees', 'help', 'rappel', 'setpro', 'status', 'userinfo', 'viewserv']);
 });
 
 test('MP : un texte ordinaire ou une commande inconnue ne reçoit aucune réponse', async () => {
@@ -133,44 +132,6 @@ test('MP : k!setpro réservé au propriétaire du bot, identifiant du serveur ob
     assert.equal(getGuildConfig(guild.id).isPro, true);
     await dmRun('k!setpro non 888888888888888888', { authorId: OWNER, client });
     assert.equal(getGuildConfig(guild.id).isPro, false);
-});
-
-test('MP : k!testbackup site réservé au propriétaire, demande la liaison, transmet les options, résume le résultat', async () => {
-    setBridge(null);
-    const denied = await dmRun('k!testbackup site');
-    assert.match(denied.sent[0].content, /réservée au propriétaire du bot/);
-
-    const noBridge = await dmRun('k!testbackup site', { authorId: OWNER });
-    assert.match(noBridge.sent[0].content, /pas relié/);
-
-    const calls = [];
-    const result = { complete: true, dir: '/x/test_1', files: 17, bytes: 5_500_000, rows: 40, tables: 6, skippedCount: 0, expected: { files: 17, bytes: 5_500_000, tables: 6 }, offer: { usedBytes: 5_700_000, percent: 0.1 }, kept: false, seconds: 4, cleanup: { mode: 'dry', candidates: 8, deleted: 8, freedBytes: 5_000_000, keptCount: 0, protectedCount: 9, changedDuringCopy: 0 } };
-    setBridge({ testExport: async (options) => { calls.push(options); return result; } });
-    const good = await dmRun('k!testbackup site', { authorId: OWNER });
-    assert.deepEqual(calls[0], { keep: false, force: false, clean: false });
-    const embed = good.sent[0].embeds[0].toJSON();
-    assert.equal(embed.title, 'Test de la copie du site : réussi');
-    assert.equal(embed.fields.find((field) => field.name === 'Fichiers').value.startsWith('17 copiés sur 17'), true);
-    assert.match(embed.fields.find((field) => field.name === 'Nettoyage du site').value, /Simulation \(rien supprimé\) : 8 fichier\(s\)/);
-
-    await dmRun('k!testbackup site garder:oui tout:oui', { authorId: OWNER });
-    assert.deepEqual(calls[1], { keep: true, force: true, clean: false });
-
-    setBridge({ testExport: async (options) => { calls.push(options); return { ...result, kept: true, cleanup: { ...result.cleanup, mode: 'real' } }; } });
-    const real = await dmRun('k!testbackup site nettoyer:oui', { authorId: OWNER });
-    assert.deepEqual(calls[2], { keep: false, force: false, clean: true });
-    assert.match(real.sent[0].embeds[0].toJSON().fields.find((field) => field.name === 'Nettoyage du site').value, /\*\*Réel\*\* : 8 fichier\(s\) supprimés du site/);
-    assert.match(real.sent[0].embeds[0].toJSON().fields.find((field) => field.name === 'Copie de test').value, /Gardée/);
-    setBridge({ testExport: async (options) => { calls.push(options); return result; } });
-
-    setBridge({ testExport: async () => ({ ...result, files: 16, skippedCount: 1 }) });
-    const partial = await dmRun('k!testbackup site', { authorId: OWNER });
-    assert.equal(partial.sent[0].embeds[0].toJSON().title, 'Test de la copie du site : à vérifier');
-
-    setBridge({ testExport: async () => { throw new Error('Une copie du site est déjà en cours'); } });
-    const failed = await dmRun('k!testbackup site', { authorId: OWNER });
-    assert.match(failed.sent.at(-1).content, /Test échoué : Une copie du site est déjà en cours/);
-    setBridge(null);
 });
 
 test('MP : la limite de commandes par personne s\'applique aussi', async () => {
